@@ -1,0 +1,97 @@
+[gd_scene format=3 uid="uid://dex0c672cpsv8"]
+
+[ext_resource type="Script" uid="uid://cxpsd7c2nmvv8" path="res://Weapons/fireball.gd" id="1_fireball"]
+[ext_resource type="Texture2D" uid="uid://bcqg0a2hyaq4v" path="res://Tiles/Sengoku_Pixel_Pack/fx/jp_onibi.png" id="2_flame"]
+[ext_resource type="Texture2D" uid="uid://cq1hc1gsymrme" path="res://Tiles/Sengoku_Pixel_Pack/fx/jp_horoku_blast.png" id="3_blast"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_fireball"]
+radius = 6.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_flame"]
+atlas = ExtResource("2_flame")
+region = Rect2(104, 74, 56, 86)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blast_1"]
+atlas = ExtResource("3_blast")
+region = Rect2(256, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blast_2"]
+atlas = ExtResource("3_blast")
+region = Rect2(512, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blast_3"]
+atlas = ExtResource("3_blast")
+region = Rect2(768, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blast_4"]
+atlas = ExtResource("3_blast")
+region = Rect2(1024, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blast_5"]
+atlas = ExtResource("3_blast")
+region = Rect2(1280, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blast_6"]
+atlas = ExtResource("3_blast")
+region = Rect2(1536, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blast_8"]
+atlas = ExtResource("3_blast")
+region = Rect2(2048, 0, 256, 256)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_blast_11"]
+atlas = ExtResource("3_blast")
+region = Rect2(2816, 0, 256, 256)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_explosion"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blast_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blast_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blast_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blast_4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blast_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blast_6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blast_8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_blast_11")
+}],
+"loop": 0,
+"name": &"Explode",
+"speed": 24.0
+}]
+
+[node name="Fireball" type="ShapeCast2D" unique_id=1517055861]
+z_index = 2
+enabled = false
+shape = SubResource("CircleShape2D_fireball")
+script = ExtResource("1_fireball")
+max_distance = 360.0
+
+[node name="Flame" type="Sprite2D" parent="." unique_id=1463369753]
+self_modulate = Color(1, 0.68, 0.25, 1)
+scale = Vector2(0.28, 0.28)
+texture = SubResource("AtlasTexture_flame")
+offset = Vector2(0, -17)
+
+[node name="Explosion" type="AnimatedSprite2D" parent="." unique_id=627669027]
+visible = false
+self_modulate = Color(1, 0.65, 0.29, 1)
+scale = Vector2(0.22, 0.22)
+sprite_frames = SubResource("SpriteFrames_explosion")
+animation = &"Explode"
+offset = Vector2(0, 16)

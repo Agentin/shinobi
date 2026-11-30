@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://lyfcakhm6tkq" path="res://Sprites/TELEPORT_COMBO_MINATO.png" id="7_vtle1"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_qfbce"]
+radius = 7.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_o28un"]
 atlas = ExtResource("2_fhl08")
@@ -329,7 +330,7 @@ func _physics_process(delta: float) -> void:
 "
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_attack"]
-size = Vector2(15, 30)
+size = Vector2(15, 23)
 
 [node name="Player" type="CharacterBody2D" unique_id=2052537644]
 script = ExtResource("1_gwnis")
@@ -340,10 +341,10 @@ kunai_orbit_radii = Vector2(10, 10)
 shape = SubResource("CapsuleShape2D_qfbce")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=181667786]
-position = Vector2(0.6249967, -0.62499684)
+position = Vector2(2, -1)
 scale = Vector2(0.46614584, 0.46614584)
 sprite_frames = SubResource("SpriteFrames_qfbce")
-animation = &"Teleport"
+animation = &"Idle"
 autoplay = "Idle"
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=43768508]
@@ -361,7 +362,7 @@ position = Vector2(30, -10)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=2064466387]
-position = Vector2(-13, 5)
+position = Vector2(-15, 4.5)
 shape = SubResource("RectangleShape2D_attack")
 
 [node name="KunaiSpawn" type="Marker2D" parent="." unique_id=1251298802]
