@@ -36,7 +36,7 @@ jobs:
           apt-get update && apt-get install -y libfontconfig1 wget unzip
           wget -q https://github.com/godotengine/godot/releases/download/4.7-stable/Godot_v4.7-stable_export_templates.tpz
           mkdir -p /github/home/.local/share/godot/export_templates/4.7.stable
-          unzip -o Godot_v4.7-stable_export_templates.tpz -d /github/home/.local/share/godot/export_templates/4.7.stable
+          unzip -j -o Godot_v4.7-stable_export_templates.tpz -d /github/home/.local/share/godot/export_templates/4.7.stable
       - name: Export release
         run: |
           mkdir -p build
