@@ -20,6 +20,7 @@ func _ready() -> void:
 	mainmenu_btn.pressed.connect(_on_main_menu)
 	quit_btn.pressed.connect(_on_quit)
 	root.visible = false
+	_hide_cursor()
 
 func _setup_buttons() -> void:
 	var normal := _make_box(TEX_NORMAL)
@@ -57,10 +58,22 @@ func _toggle_pause() -> void:
 	var new_paused := not get_tree().paused
 	get_tree().paused = new_paused
 	root.visible = new_paused
+	# На паузе нужен курсор, чтобы нажимать кнопки; в бою он мешает.
+	if new_paused:
+		_show_cursor()
+	else:
+		_hide_cursor()
+
+func _hide_cursor() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+
+func _show_cursor() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 func _on_resume() -> void:
 	get_tree().paused = false
 	root.visible = false
+	_hide_cursor()
 
 func _on_restart() -> void:
 	get_tree().paused = false

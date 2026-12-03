@@ -1,7 +1,13 @@
 extends CharacterBody2D
 
+const FIREBALL_SCENE := preload("res://Weapons/fireball.tscn")
+const FIREBALL_RELEASE_FRAME := 4
+const FIREBALL_TARGET_HEIGHT_FRACTION := 0.8
+# Скорость отхода назад перед прыжком относительно обычной.
+const RUN_UP_SPEED_RATIO := 0.6
+
 @export var health: int = 60
-@export var speed: float = 100.0
+@export var speed: float = 250.0
 @export var attack_damage: int = 20
 @export var attack_distance: float = 32.0
 @export var attack_height_tolerance: float = 20.0
@@ -9,14 +15,51 @@ extends CharacterBody2D
 @export var attack_start_frame: int = 1
 @export var attack_end_frame: int = 2
 
+@export_group("Fireball")
+@export var fireball_min_distance: float = 64.0
+@export var fireball_max_distance: float = 150.0
+@export var fireball_cooldown: float = 3.0
+# Шансы серии: 2 снаряда — 10%, 3 снаряда — 5%, остальное одиночный выстрел.
+@export_range(0.0, 1.0, 0.01) var fireball_two_shot_chance: float = 0.10
+@export_range(0.0, 1.0, 0.01) var fireball_three_shot_chance: float = 0.05
+# Просвет между снарядами серии в длинах самого снаряда.
+@export var fireball_burst_gap_lengths: float = 2.0
+
+@export_group("Facing")
+# Смещение гг по X, внутри которого моб не разворачивается (защита от дрожания).
+@export var face_dead_zone: float = 8.0
+# Минимальная пауза между разворотами.
+@export var turn_cooldown: float = 0.12
+
 @export_group("Jump")
 @export var jump_speed: float = 400.0
 @export var jump_horizontal_speed: float = 140.0
 @export var jump_cooldown: float = 1.0
 @export var jump_search_distance: float = 120.0
 @export var jump_max_drop: float = 24.0
+# Отход назад перед прыжком: вплотную к стене траектория упирается в неё.
+@export var jump_run_up_distance: float = 40.0
+
+@export_group("Ledge")
+# Сойти с уступа без прыжка: прыжковый план не строит дуги глубже jump_max_drop,
+# из-за чего моб застревал на вершине стены.
+@export var step_off_max_drop: float = 160.0
+# Пол под уступом должен оказаться на уровне ног гг (плюс-минус этот запас).
+@export var step_off_landing_tolerance: float = 24.0
+
+@export_group("Patrol")
+# Спокойное хождение по своему участку, пока гг вне зоны видимости.
+@export var patrol_enabled: bool = true
+@export var patrol_speed: float = 80.0
+# Половина длины отрезка патруля вокруг точки появления, по X.
+@export var patrol_range: float = 120.0
+# Пауза на развороте у стены, у края платформы и на границе участка.
+@export var patrol_pause_time: float = 1.0
+# Скорость, при которой Walk проигрывается без скольжения ног.
+@export var walk_reference_speed: float = 80.0
 
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
+@onready var fireball_spawn: Marker2D = $AnimatedSprite2D/FireballSpawn
 @onready var attack_area: Area2D = $AttackArea
 @onready var attack_collision: CollisionShape2D = $AttackArea/CollisionShape2D
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
@@ -35,11 +78,26 @@ var is_jumping = false
 var _player: Node2D
 var _cooldown_remaining: float = 0.0
 var _attack_hit = false
+var _casting_fireball: bool = false
+var _fireball_released: bool = false
+var _fireball_cooldown_remaining: float = 0.0
+var _fireball_direction: Vector2 = Vector2.RIGHT
+# Сколько снарядов должно выйти за текущий каст и сколько ещё не вышло.
+var _burst_count: int = 1
+var _burst_shots_left: int = 0
+# Сколько ещё должен пролететь последний снаряд серии до выстрела следующего.
+var _burst_gap_remaining: float = 0.0
+var _fireball_length: float = 24.0
+var _fireball_speed: float = 260.0
 var _jump_preparing = false
 var _jump_prepare_time: float = 0.0
 var _jump_cooldown_remaining: float = 0.0
 var _jump_check_remaining: float = 0.0
+var _jump_plan_missing: bool = false
+var _run_up_remaining: float = 0.0
 var _jump_direction: float = 1.0
+var _facing: float = 1.0
+var _turn_cooldown_remaining: float = 0.0
 var _jump_velocity_x: float = 0.0
 var _jump_target: Vector2
 var _air_phase: int = 0
@@ -48,14 +106,33 @@ var _escaping_actor = false
 var _support_actor: CharacterBody2D
 var _escape_direction: float = 1.0
 var _saved_platform_layers: int = 0
+var _patrol_anchor: Vector2
+var _patrol_direction: float = 1.0
+var _patrol_pause_remaining: float = 0.0
+var _patrolling: bool = false
+# Патруль идёт обратно на пост и ещё не дошёл до своего отрезка.
+var _patrol_returning: bool = false
 
 
 func _ready() -> void:
+	# Точка поста: патруль ходит вокруг неё, а не вокруг места, где моб оказался.
+	_patrol_anchor = global_position
 	anim.animation_finished.connect(_on_animation_finished)
+	anim.frame_changed.connect(_on_animation_frame_changed)
 	var candidate := get_node_or_null("../../Player/Player") as Node2D
 	if _is_player_body(candidate):
 		_player = candidate
+	_measure_fireball()
 	_update_attack_area()
+
+
+# Длину и скорость снаряда берём из его сцены: правка fireball.tscn не требует
+# пересчёта интервала серии в этом скрипте.
+func _measure_fireball() -> void:
+	var template: Node = FIREBALL_SCENE.instantiate()
+	_fireball_length = maxf(float(template.call("get_travel_length")), 1.0)
+	_fireball_speed = maxf(float(template.get("speed")), 1.0)
+	template.free()
 
 
 func _physics_process(delta: float) -> void:
@@ -68,8 +145,11 @@ func _physics_process(delta: float) -> void:
 		velocity += get_gravity() * delta
 
 	_cooldown_remaining = maxf(_cooldown_remaining - delta, 0.0)
+	_fireball_cooldown_remaining = maxf(_fireball_cooldown_remaining - delta, 0.0)
 	_jump_cooldown_remaining = maxf(_jump_cooldown_remaining - delta, 0.0)
 	_jump_check_remaining = maxf(_jump_check_remaining - delta, 0.0)
+	_turn_cooldown_remaining = maxf(_turn_cooldown_remaining - delta, 0.0)
+	_update_fireball_burst(delta)
 
 	# Смерть и получение урона прерывают подготовку и управление прыжком.
 	if not alive or is_hurt:
@@ -81,6 +161,11 @@ func _physics_process(delta: float) -> void:
 		_process_actor_escape(delta)
 		return
 
+	if _casting_fireball:
+		velocity.x = 0.0
+		move_and_slide()
+		return
+
 	if is_attacking:
 		velocity.x = 0.0
 		move_and_slide()
@@ -90,50 +175,170 @@ func _physics_process(delta: float) -> void:
 	if not _has_live_player():
 		chase = false
 
+	if _has_live_player() and chase:
+		_update_facing(_player.global_position.x - global_position.x)
+
 	if is_jumping:
 		_process_jump(delta)
 		return
 
 	# Падение с платформы и первоначальное появление в воздухе тоже используют Jump.
 	if not is_on_floor():
-		velocity.x = signf(_player.global_position.x - global_position.x) * speed if chase else 0.0
+		if chase and _has_live_player():
+			# В падении тормозим у гг, а не пролетаем мимо на полной скорости.
+			velocity.x = _air_desired_velocity(delta)
+		else:
+			velocity.x = 0.0
 		_move_in_air(delta)
 		return
 
 	if not chase:
-		velocity.x = 0.0
-		anim.play("Idle")
-		move_and_slide()
+		_process_patrol(delta)
 		return
 
 	var offset: Vector2 = _player.global_position - global_position
-	if not is_zero_approx(offset.x):
-		anim.flip_h = offset.x < 0.0
+	# Поворот берётся из устойчивого направления, а не из знака offset.x каждый кадр.
+	anim.flip_h = _facing < 0.0
 	_update_attack_area()
 
 	var in_attack_range: bool = (
 		absf(offset.x) <= attack_distance
 		and absf(offset.y) <= attack_height_tolerance
 	)
-	if in_attack_range and _has_clear_attack_path():
+	if in_attack_range and _has_clear_attack_path(global_position, _player.global_position):
 		velocity.x = 0.0
 		if _cooldown_remaining <= 0.0:
 			_start_attack()
 		else:
 			anim.play("Idle")
-	else:
-		var direction: float = -1.0 if anim.flip_h else 1.0
+	elif not _try_start_fireball(offset):
+		var direction: float = _facing
+		# Гг висит ровно над головой: шаг в сторону и прыжок выглядят как дрожание.
+		# Если гг ниже, моб по-прежнему идёт к краю и прыгает за ним.
+		var under_player: bool = (
+			absf(offset.x) <= face_dead_zone
+			and offset.y < -attack_height_tolerance
+		)
+		var target_above: bool = offset.y < -attack_height_tolerance
 		_update_jump_sensors(direction)
 		var blocked: bool = obstacle_check.is_colliding()
 		var at_edge: bool = not floor_check.is_colliding()
-		var target_above: bool = offset.y < -attack_height_tolerance
-		if (blocked or at_edge or target_above) and _try_start_jump(direction, target_above):
+		# Вплотную к стене дуга прыжка упирается в неё и план не находится.
+		# Поэтому сначала отходим назад, пока не появится проходимая траектория.
+		if _run_up_remaining > 0.0:
+			_process_run_up(direction, target_above, delta)
 			move_and_slide()
 			return
-		# Без подходящего прыжка не бежим в стену или в пропасть.
-		velocity.x = 0.0 if blocked or at_edge else signf(offset.x) * speed
+		if not under_player and (blocked or at_edge or target_above) and _try_start_jump(direction, target_above):
+			move_and_slide()
+			return
+		if _jump_plan_missing and not under_player and blocked and not at_edge and _start_run_up(direction):
+			_process_run_up(direction, target_above, delta)
+			move_and_slide()
+			return
+		# С уступа, под которым видно пол, а гг ниже, сходим шагом: прыжок вниз
+		# не планируется, и моб иначе навсегда застревает на вершине.
+		var step_off: bool = at_edge and not blocked and not target_above and _can_step_off(direction)
+		# Без подходящего прыжка не бежим в стену, в пропасть или под самим гг.
+		velocity.x = 0.0 if under_player or blocked or (at_edge and not step_off) else direction * speed
 		_play_ground_animation()
 	move_and_slide()
+
+
+# Патруль — это спокойное хождение, пока гг вне зоны видимости. Моб шагает по
+# отрезку вокруг точки появления, сам разворачивается у стены и у края платформы
+# и не сходит вниз: без гг это было бы падение в яму.
+func _process_patrol(delta: float) -> void:
+	if not patrol_enabled:
+		_stop_patrol()
+		velocity.x = 0.0
+		anim.play("Idle")
+		move_and_slide()
+		return
+
+	if not _patrolling:
+		_start_patrol()
+
+	# Вернулись в свой отрезок — дальше это обычный патруль.
+	if _patrol_returning and absf(global_position.x - _patrol_anchor.x) <= patrol_range:
+		_patrol_returning = false
+
+	if _patrol_pause_remaining > 0.0:
+		# На паузе моб смотрит туда же, куда шёл: разворот виден только с шагом.
+		_patrol_pause_remaining = maxf(_patrol_pause_remaining - delta, 0.0)
+		velocity.x = 0.0
+		anim.speed_scale = 1.0
+		anim.play("Idle")
+		move_and_slide()
+		return
+
+	var direction: float = _patrol_direction
+	_update_jump_sensors(direction)
+	if obstacle_check.is_colliding() or not floor_check.is_colliding() or _patrol_out_of_bounds():
+		# Обратная дорога перекрыта стеной или обрывом: пост переносим сюда,
+		# иначе моб навсегда замирает у препятствия и никуда не ходит.
+		if _patrol_returning:
+			_patrol_returning = false
+			_patrol_anchor = Vector2(global_position.x, _patrol_anchor.y)
+		_turn_patrol()
+		velocity.x = 0.0
+		anim.speed_scale = 1.0
+		anim.play("Idle")
+		move_and_slide()
+		return
+
+	# Разворот применяем вместе с шагом, чтобы Idle на паузе не дёргался.
+	_facing = direction
+	anim.flip_h = _facing < 0.0
+	_update_attack_area()
+	velocity.x = direction * patrol_speed
+	# Кадры Walk подгоняем под фактическую скорость, иначе ноги скользят.
+	anim.speed_scale = clampf(absf(velocity.x) / maxf(walk_reference_speed, 1.0), 0.5, 2.0)
+	anim.play("Walk")
+	move_and_slide()
+
+
+func _start_patrol() -> void:
+	_patrolling = true
+	_patrol_pause_remaining = patrol_pause_time
+	_patrol_direction = _facing
+	var offset_x: float = _patrol_anchor.x - global_position.x
+	# После погони сначала возвращаемся на свой участок.
+	_patrol_returning = absf(offset_x) > patrol_range
+	if absf(offset_x) > face_dead_zone:
+		_patrol_direction = signf(offset_x)
+
+
+func _stop_patrol() -> void:
+	if not _patrolling:
+		return
+	_patrolling = false
+	_patrol_returning = false
+	_patrol_pause_remaining = 0.0
+	anim.speed_scale = 1.0
+
+
+func _turn_patrol() -> void:
+	_patrol_direction = -_patrol_direction
+	_patrol_pause_remaining = patrol_pause_time
+
+
+func _patrol_out_of_bounds() -> bool:
+	if patrol_range <= 0.0:
+		return false
+	return (global_position.x - _patrol_anchor.x) * _patrol_direction >= patrol_range
+
+
+func _update_facing(offset_x: float) -> void:
+	# Гг может висеть ровно над головой: микроколебания offset.x не должны
+	# переворачивать моба каждый кадр.
+	if _turn_cooldown_remaining > 0.0 or absf(offset_x) <= face_dead_zone:
+		return
+	var direction: float = signf(offset_x)
+	if is_equal_approx(direction, _facing):
+		return
+	_facing = direction
+	_turn_cooldown_remaining = turn_cooldown
 
 
 func _update_jump_sensors(direction: float) -> void:
@@ -155,12 +360,60 @@ func _update_jump_sensors(direction: float) -> void:
 	floor_check.force_raycast_update()
 
 
+# Горизонтальная скорость в свободном падении: держим торможение на дистанции
+# удара, иначе после схода с уступа моб проскакивает гг по инерции.
+func _air_desired_velocity(delta: float) -> float:
+	var remaining_x: float = _player.global_position.x - global_position.x
+	var brake_margin: float = attack_distance * 0.8
+	var desired_x: float = maxf(absf(remaining_x) - brake_margin, 0.0) * signf(remaining_x)
+	return clampf(desired_x / maxf(delta, 0.001), -speed, speed)
+
+
+func _player_half_height() -> float:
+	var player_shape := _player.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if player_shape == null or player_shape.shape == null:
+		return 15.0
+	return player_shape.shape.get_rect().size.y * 0.5 * absf(player_shape.global_scale.y)
+
+
+# Сойти с уступа без прыжка можно только если под краем есть пол и он на
+# уровне ног гг: иначе это прыжок в неизвестную яму.
+func _can_step_off(direction: float) -> bool:
+	if not _has_live_player():
+		return false
+	var offset: Vector2 = _player.global_position - global_position
+	if offset.y <= attack_height_tolerance:
+		return false
+	var half_size: Vector2 = _body_half_size()
+	var origin: Vector2 = global_position + Vector2(direction * (half_size.x + 6.0), half_size.y - 4.0)
+	var query := PhysicsRayQueryParameters2D.create(
+		origin,
+		origin + Vector2(0.0, step_off_max_drop),
+		collision_mask,
+		_world_query_exclusions()
+	)
+	query.hit_from_inside = true
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return false
+	var normal: Vector2 = hit["normal"]
+	if normal.dot(Vector2.UP) < cos(floor_max_angle):
+		return false
+	var landing_y: float = (hit["position"] as Vector2).y
+	if landing_y <= global_position.y + half_size.y - 2.0:
+		return false
+	var player_feet_y: float = _player.global_position.y + _player_half_height()
+	return absf(landing_y - player_feet_y) <= step_off_landing_tolerance
+
+
 func _try_start_jump(direction: float, target_above: bool) -> bool:
+	_jump_plan_missing = false
 	if _jump_cooldown_remaining > 0.0 or _jump_check_remaining > 0.0 or head_check.is_colliding():
 		return false
 	_jump_check_remaining = 0.2
 	var plan: Dictionary = _find_jump_plan(direction, target_above)
 	if plan.is_empty():
+		_jump_plan_missing = true
 		return false
 	is_jumping = true
 	_jump_preparing = true
@@ -169,6 +422,43 @@ func _try_start_jump(direction: float, target_above: bool) -> bool:
 	velocity.x = 0.0
 	_set_jump_frame(0)
 	return true
+
+
+# Шаг назад от препятствия: только с разгона дуга прыжка перелетает стену.
+func _start_run_up(direction: float) -> bool:
+	if jump_run_up_distance <= 0.0:
+		return false
+	var origin: Vector2 = global_position + Vector2(0.0, 2.0)
+	var query := PhysicsRayQueryParameters2D.create(
+		origin,
+		origin + Vector2(-direction * jump_run_up_distance, 0.0),
+		collision_mask,
+		_world_query_exclusions()
+	)
+	query.hit_from_inside = true
+	if not get_world_2d().direct_space_state.intersect_ray(query).is_empty():
+		# Сзади тоже стена: отходить некуда.
+		return false
+	_run_up_remaining = jump_run_up_distance
+	# Троттлинг попыток (0.2 с) иначе съест весь отход.
+	_jump_check_remaining = 0.0
+	return true
+
+
+func _process_run_up(direction: float, target_above: bool, delta: float) -> void:
+	var step: float = minf(speed * RUN_UP_SPEED_RATIO * delta, _run_up_remaining)
+	_run_up_remaining = maxf(_run_up_remaining - step, 0.0)
+	velocity.x = -direction * step / maxf(delta, 0.001)
+	_play_ground_animation()
+	var can_jump: bool = _jump_cooldown_remaining <= 0.0 and not head_check.is_colliding()
+	if can_jump and not _find_jump_plan(direction, target_above).is_empty():
+		_run_up_remaining = 0.0
+		_try_start_jump(direction, target_above)
+		return
+	if _run_up_remaining > 0.0:
+		return
+	# Отойти не помогло: стена выше прыжка. Не дёргаемся у неё каждую секунду.
+	_jump_cooldown_remaining = jump_cooldown
 
 
 func _process_jump(delta: float) -> void:
@@ -239,6 +529,8 @@ func _start_actor_escape(actor: CharacterBody2D) -> void:
 		_escape_direction = signf(offset_x) if not is_zero_approx(offset_x) else _jump_direction
 		_cancel_jump()
 		is_attacking = false
+		_casting_fireball = false
+		_cancel_fireball_burst()
 		_cooldown_remaining = maxf(_cooldown_remaining, attack_cooldown)
 		_escaping_actor = true
 	_support_actor = actor
@@ -317,9 +609,11 @@ func _cancel_jump() -> void:
 	_jump_preparing = false
 	_jump_cooldown_remaining = jump_cooldown
 	_air_phase = 0
+	_run_up_remaining = 0.0
 
 
 func _play_ground_animation() -> void:
+	anim.speed_scale = 1.0
 	anim.play("Run" if not is_zero_approx(velocity.x) else "Idle")
 
 
@@ -439,12 +733,116 @@ func _world_query_exclusions() -> Array[RID]:
 	return excluded
 
 
-func _has_clear_attack_path() -> bool:
-	if not _has_live_player():
-		return false
-	var query := PhysicsRayQueryParameters2D.create(global_position, _player.global_position, collision_mask, _world_query_exclusions())
+func _has_clear_attack_path(from: Vector2, to: Vector2) -> bool:
+	var query := PhysicsRayQueryParameters2D.create(from, to, collision_mask, _world_query_exclusions())
 	query.hit_from_inside = true
 	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _try_start_fireball(offset: Vector2) -> bool:
+	if _fireball_cooldown_remaining > 0.0:
+		return false
+	var distance: float = offset.length()
+	if distance < fireball_min_distance or distance > fireball_max_distance:
+		return false
+	var facing: float = _facing if is_zero_approx(offset.x) else signf(offset.x)
+	var mouth_offset: Vector2 = fireball_spawn.position
+	mouth_offset.x = absf(mouth_offset.x) * facing
+	var origin: Vector2 = anim.to_global(mouth_offset)
+	var target: Vector2 = _player.global_position
+	var player_collision := _player.get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if player_collision != null and player_collision.shape != null:
+		var bounds: Rect2 = player_collision.shape.get_rect()
+		var target_y: float = lerpf(bounds.end.y, bounds.position.y, FIREBALL_TARGET_HEIGHT_FRACTION)
+		target = player_collision.to_global(Vector2(bounds.get_center().x, target_y))
+	if not _has_clear_attack_path(origin, target):
+		return false
+
+	_casting_fireball = true
+	_fireball_released = false
+	_fireball_cooldown_remaining = fireball_cooldown
+	_fireball_direction = origin.direction_to(target)
+	_burst_count = _roll_fireball_burst()
+	_burst_shots_left = 0
+	_burst_gap_remaining = 0.0
+	_facing = facing
+	anim.flip_h = _facing < 0.0
+	fireball_spawn.position = mouth_offset
+	velocity.x = 0.0
+	anim.stop()
+	anim.play("Fireball")
+	return true
+
+
+func _roll_fireball_burst() -> int:
+	var roll: float = randf()
+	if roll < fireball_three_shot_chance:
+		return 3
+	if roll < fireball_three_shot_chance + fireball_two_shot_chance:
+		return 2
+	return 1
+
+
+# Снаряды летят с одинаковой скоростью, поэтому следующий выходит, когда
+# предыдущий ушёл на две длины: в полёте между ними остаётся тот же просвет.
+func _fireball_gap_distance() -> float:
+	return maxf(fireball_burst_gap_lengths, 0.0) * _fireball_length
+
+
+func _update_fireball_burst(delta: float) -> void:
+	if _burst_shots_left <= 0:
+		return
+	if not alive or is_hurt or not _has_live_player():
+		_cancel_fireball_burst()
+		# Стойка каста не должна остаться навсегда, если серию прервали.
+		if _casting_fireball and not anim.is_playing():
+			_casting_fireball = false
+		return
+	var step: float = _fireball_speed * delta
+	# Округление до ближайшего кадра: иначе просвет скачет на целый кадр (4 px).
+	_burst_gap_remaining -= step
+	if _burst_gap_remaining > step * 0.5:
+		return
+	_spawn_fireball()
+	_burst_shots_left -= 1
+	_burst_gap_remaining = _fireball_gap_distance()
+	# Анимация каста могла закончиться раньше последнего снаряда серии.
+	if _burst_shots_left <= 0 and _casting_fireball and not anim.is_playing():
+		_casting_fireball = false
+		_play_ground_animation()
+
+
+func _cancel_fireball_burst() -> void:
+	_burst_shots_left = 0
+	_burst_gap_remaining = 0.0
+
+
+func _spawn_fireball() -> void:
+	if not _has_live_player():
+		return
+	var fireball = FIREBALL_SCENE.instantiate()
+	fireball.direction = _fireball_direction
+	fireball.player = _player
+	var projectile_parent: Node = get_tree().current_scene
+	if projectile_parent == null or projectile_parent == self:
+		projectile_parent = get_parent()
+	if projectile_parent is Node2D:
+		fireball.position = projectile_parent.to_local(fireball_spawn.global_position)
+	else:
+		fireball.position = fireball_spawn.global_position
+	projectile_parent.add_child(fireball)
+
+
+func _on_animation_frame_changed() -> void:
+	if not _casting_fireball or _fireball_released or anim.animation != "Fireball":
+		return
+	if anim.frame < FIREBALL_RELEASE_FRAME or not _has_live_player():
+		return
+	_fireball_released = true
+	_spawn_fireball()
+	# Первый снаряд вышел, остальные серии — по пройденной дистанции.
+	_burst_shots_left = maxi(_burst_count - 1, 0)
+	_burst_gap_remaining = _fireball_gap_distance()
 
 
 func _start_attack() -> void:
@@ -464,7 +862,7 @@ func _deal_attack_damage() -> void:
 		return
 	if anim.frame < attack_start_frame or anim.frame > attack_end_frame:
 		return
-	if not _has_clear_attack_path():
+	if not _has_clear_attack_path(global_position, _player.global_position):
 		return
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = attack_collision.shape
@@ -482,21 +880,12 @@ func _on_detector_body_entered(body: Node2D) -> void:
 	if _is_player_body(body):
 		_player = body
 		chase = alive
+		_stop_patrol()
 
 
 func _on_detector_body_exited(body: Node2D) -> void:
 	if body == _player:
 		chase = false
-
-
-func _on_death_body_entered(body: Node2D) -> void:
-	if (
-		_is_player_body(body) and body is CharacterBody2D and alive
-		and int(body.get("health")) > 0 and body.velocity.y > 0.0
-		and body.global_position.y < global_position.y
-	):
-		body.velocity.y = -300.0
-		death()
 
 
 func take_damage(amount: int) -> void:
@@ -508,6 +897,8 @@ func take_damage(amount: int) -> void:
 		return
 	_cancel_jump()
 	is_attacking = false
+	_casting_fireball = false
+	_cancel_fireball_burst()
 	is_hurt = true
 	_attack_hit = false
 	_cooldown_remaining = attack_cooldown
@@ -524,6 +915,8 @@ func death() -> void:
 	health = 0
 	chase = false
 	is_attacking = false
+	_casting_fireball = false
+	_cancel_fireball_burst()
 	is_hurt = false
 	_attack_hit = true
 	velocity.x = 0.0
@@ -541,3 +934,6 @@ func _on_animation_finished() -> void:
 	elif anim.animation == "Attack1" and is_attacking:
 		is_attacking = false
 		_cooldown_remaining = attack_cooldown
+	elif anim.animation == "Fireball":
+		# Серия ещё не достреляла: держим стойку каста до последнего снаряда.
+		_casting_fireball = _burst_shots_left > 0

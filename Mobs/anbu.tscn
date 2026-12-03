@@ -6,7 +6,9 @@
 [ext_resource type="Texture2D" uid="uid://bfiydc5lh6qr8" path="res://Mobs Sprites/STANCE_ANBU.png" id="3_7hjwy"]
 [ext_resource type="Texture2D" uid="uid://cq3tc3yy468p0" path="res://Mobs Sprites/DAMAGE2_ANBU.png" id="4_0c37w"]
 [ext_resource type="Texture2D" uid="uid://brovesqgsuoua" path="res://Mobs Sprites/RUN_ANBU.png" id="4_k1f85"]
-[ext_resource type="Texture2D" uid="uid://bodojmfaxkf3" path="res://Mobs Sprites/JUMP_ANBU.png" id="6_ejq5y"]
+[ext_resource type="Texture2D" uid="uid://cvq8feqdqeh84" path="res://Mobs Sprites/POISON_FOG_ANBU.png" id="5_8ykv1"]
+[ext_resource type="Texture2D" uid="uid://dlxcqkmdxop48" path="res://Mobs Sprites/JUMP_ANBU_v5.png" id="6_ejq5y"]
+[ext_resource type="Texture2D" uid="uid://cp3p4msi4nsij" path="res://Mobs Sprites/WALK_ANBU.png" id="9_kddsi"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0c37w"]
 atlas = ExtResource("2_klv58")
@@ -48,6 +50,34 @@ region = Rect2(288, 0, 96, 96)
 atlas = ExtResource("4_0c37w")
 region = Rect2(384, 0, 96, 96)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_m1oy1"]
+atlas = ExtResource("5_8ykv1")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_51fv3"]
+atlas = ExtResource("5_8ykv1")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_itqu7"]
+atlas = ExtResource("5_8ykv1")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_advb3"]
+atlas = ExtResource("5_8ykv1")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wv45j"]
+atlas = ExtResource("5_8ykv1")
+region = Rect2(384, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4rrg7"]
+atlas = ExtResource("5_8ykv1")
+region = Rect2(480, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j05ua"]
+atlas = ExtResource("5_8ykv1")
+region = Rect2(576, 0, 96, 96)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_6nj54"]
 atlas = ExtResource("3_7hjwy")
 region = Rect2(0, 0, 96, 96)
@@ -86,6 +116,18 @@ region = Rect2(96, 0, 96, 96)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_m6nr3"]
 atlas = ExtResource("4_k1f85")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1cy8n"]
+atlas = ExtResource("9_kddsi")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nbhyg"]
+atlas = ExtResource("9_kddsi")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fyakj"]
+atlas = ExtResource("9_kddsi")
 region = Rect2(192, 0, 96, 96)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_qfbce"]
@@ -137,6 +179,32 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_m1oy1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_51fv3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_itqu7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_advb3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wv45j")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4rrg7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j05ua")
+}],
+"loop": 0,
+"name": &"Fireball",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_6nj54")
 }, {
 "duration": 1.0,
@@ -179,30 +247,43 @@ animations = [{
 "loop": 1,
 "name": &"Run",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1cy8n")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nbhyg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fyakj")
+}],
+"loop": 1,
+"name": &"Walk",
+"speed": 5.0
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_qfbce"]
+radius = 8.0
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_qfbce"]
 radius = 166.04819
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_8neyt"]
-size = Vector2(8, 2)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6kuho"]
-size = Vector2(24, 28)
+size = Vector2(23, 28)
 
 [node name="Anbu" type="CharacterBody2D" unique_id=1881214290 groups=["enemies"]]
 script = ExtResource("1_8neyt")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=631525286]
-position = Vector2(-1.9999999, -3.0000002)
+position = Vector2(-1.0000001, -4)
 scale = Vector2(0.54334074, 0.54334074)
 sprite_frames = SubResource("SpriteFrames_qfbce")
-animation = &"Jump"
+animation = &"Walk"
 autoplay = "Idle"
-frame = 4
-frame_progress = 1.0
+
+[node name="FireballSpawn" type="Marker2D" parent="AnimatedSprite2D" unique_id=1705168336]
+position = Vector2(25, -12.395)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1140962647]
 shape = SubResource("CapsuleShape2D_qfbce")
@@ -213,42 +294,35 @@ visible = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Detector" unique_id=994564689]
 shape = SubResource("CircleShape2D_qfbce")
 
-[node name="Death" type="Area2D" parent="." unique_id=71799026]
-visible = false
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Death" unique_id=1185738978]
-position = Vector2(0, -15)
-shape = SubResource("RectangleShape2D_8neyt")
-
 [node name="AttackArea" type="Area2D" parent="." unique_id=1154263238]
 position = Vector2(14, -4)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=456704868]
+position = Vector2(-0.5, 0)
 shape = SubResource("RectangleShape2D_6kuho")
 
-[node name="JumpObstacleCheck" type="RayCast2D" parent="."]
+[node name="JumpObstacleCheck" type="RayCast2D" parent="." unique_id=485270372]
 position = Vector2(0, 9)
 enabled = false
 target_position = Vector2(28, 0)
 hit_from_inside = true
 
-[node name="JumpHeadCheck" type="RayCast2D" parent="."]
+[node name="JumpHeadCheck" type="RayCast2D" parent="." unique_id=340873703]
 position = Vector2(0, -14)
 enabled = false
 target_position = Vector2(0, -20)
 hit_from_inside = true
 
-[node name="JumpFloorCheck" type="RayCast2D" parent="."]
+[node name="JumpFloorCheck" type="RayCast2D" parent="." unique_id=1403357199]
 position = Vector2(18, 0)
 enabled = false
 target_position = Vector2(0, 27)
 
-[node name="JumpLandingCheck" type="RayCast2D" parent="."]
+[node name="JumpLandingCheck" type="RayCast2D" parent="." unique_id=1325189657]
 enabled = false
 target_position = Vector2(0, 120)
 hit_from_inside = true
 
 [connection signal="body_entered" from="Detector" to="." method="_on_detector_body_entered"]
 [connection signal="body_exited" from="Detector" to="." method="_on_detector_body_exited"]
-[connection signal="body_entered" from="Death" to="." method="_on_death_body_entered"]

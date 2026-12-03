@@ -11,6 +11,7 @@ const TEX_PRESSED := preload("res://Tiles/Sengoku_Pixel_Pack/ui/ui_sengoku_butto
 @onready var settings_menu: SettingsMenu = $SettingsMenu
 
 func _ready() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_setup_buttons()
 	settings_menu.language_changed.connect(_refresh_texts)
 	_refresh_texts()

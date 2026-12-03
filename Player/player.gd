@@ -2,7 +2,8 @@ extends CharacterBody2D
 
 const SPEED = 300.0
 const JUMP_VELOCITY = -400.0
-const ENEMY_BOUNCE_SPEED = 300.0
+const HEAD_SLIDE_SPEED = 140.0
+const HEAD_SLIDE_MAX_TIME = 0.8
 const ATTACK_DAMAGE = 20
 const ATTACK_START_FRAME = 2
 const ATTACK_END_FRAME = 3
@@ -14,6 +15,8 @@ const KUNAI_SCENE = preload("res://Weapons/kunai.tscn")
 # An oval around the visible body, including the extended arm in Brosok.
 @export var kunai_orbit_center: Vector2 = Vector2(-1.76, -5.0)
 @export var kunai_orbit_radii: Vector2 = Vector2(26.0, 28.0)
+# На сколько градусов поворачивается линия прицела за 1 пиксель движения мыши по горизонтали.
+@export var aim_mouse_degrees_per_pixel: float = 0.25
 
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 @onready var attack_area: Area2D = $AttackArea
@@ -26,11 +29,18 @@ var is_dead = false
 var _active_kunai: Area2D
 var _enemy_platform_active = false
 var _saved_platform_layers: int = 0
+var _head_slide_active = false
+var _head_slide_time: float = 0.0
+var _head_slide_direction: float = 1.0
+var _head_slide_support: Node2D
 var is_attacking = false
 var is_aiming = false
 var is_throwing = false
 var hit_bodies: Array[Node2D] = []
 var aim_direction: Vector2 = Vector2.RIGHT
+# Прицел стартует впереди gg, а мышь поворачивает его влево/вправо.
+var _aim_base_direction: Vector2 = Vector2.RIGHT
+var _aim_mouse_turn: float = 0.0
 var throw_direction: Vector2 = Vector2.RIGHT
 var throw_spawn_position: Vector2 = Vector2.ZERO
 var kunai_released = false
@@ -58,11 +68,16 @@ func _physics_process(delta: float) -> void:
 	if is_dead or is_hurt:
 		velocity.x = 0.0
 		velocity += get_gravity() * delta
-		_move_and_bounce_from_enemies()
+		_move_and_slide_from_enemies()
 		return
 
 	if is_teleport_combo:
 		_process_teleport_combo()
+		return
+
+	# Голова живого моба не площадка: gg соскальзывает с неё в сторону.
+	if _head_slide_active:
+		_process_head_slide(delta)
 		return
 
 	# Контакт с опорой обновляется и на земле: моб не должен становиться полом.
@@ -73,9 +88,11 @@ func _physics_process(delta: float) -> void:
 
 	if not is_busy:
 		if Input.is_action_pressed("aim_kunai"):
-			is_aiming = true
+			if not is_aiming:
+				_start_aim()
+			_set_aiming(true)
 		elif is_aiming:
-			# Capture the mouse direction when E is released.
+			# Capture the current aim direction when E is released.
 			_update_aim()
 			_start_kunai_throw()
 
@@ -110,7 +127,11 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 
-	_move_and_bounce_from_enemies()
+	_move_and_slide_from_enemies()
+
+	# Соскальзывание с головы моба само управляет движением и анимацией.
+	if _head_slide_active:
+		return
 
 	if is_aiming:
 		# Keep the line attached to gg while moving or jumping.
@@ -139,10 +160,9 @@ func _physics_process(delta: float) -> void:
 		anim.play("Idle")
 
 
-func _move_and_bounce_from_enemies() -> void:
+func _move_and_slide_from_enemies() -> void:
 	# После move_and_slide() скорость падения уже может стать нулевой.
 	var vertical_speed: float = velocity.y
-	var was_falling: bool = not is_on_floor() and vertical_speed > 0.0
 	move_and_slide()
 	for index in range(get_slide_collision_count()):
 		var collision: KinematicCollision2D = get_slide_collision(index)
@@ -162,26 +182,148 @@ func _move_and_bounce_from_enemies() -> void:
 			if body is PhysicsBody2D:
 				add_collision_exception_with(body)
 			velocity.y = vertical_speed
-		elif not is_dead:
-			velocity.y = -ENEMY_BOUNCE_SPEED
-			# Падение сверху убивает anbu; простое касание опоры — только отскок.
-			if was_falling and body.get("alive") == true and body.has_method("death"):
-				body.call("death")
-				if is_instance_valid(body) and body is PhysicsBody2D:
-					add_collision_exception_with(body)
+		elif not is_dead and _can_start_head_slide():
+			# Голова живого моба — не площадка: gg соскальзывает с неё в сторону,
+			# как anbu соскальзывает с головы gg.
+			velocity.y = vertical_speed
+			_start_head_slide(body)
 		return
 
+	_release_enemy_platform()
+
+
+func _can_start_head_slide() -> bool:
+	return (
+		not _head_slide_active
+		and not is_teleport_combo
+		and not is_attacking
+		and not is_throwing
+		and not is_aiming
+	)
+
+
+func _start_head_slide(body: Node2D) -> void:
+	_head_slide_active = true
+	_head_slide_time = 0.0
+	_head_slide_support = body
+	_head_slide_direction = _get_head_slide_direction(body)
+	velocity.x = _head_slide_direction * HEAD_SLIDE_SPEED
+
+
+func _get_head_slide_direction(body: Node2D) -> float:
+	# Скатываемся в ту сторону головы, на которой оказались при приземлении.
+	var offset_x: float = global_position.x - body.global_position.x
+	if not is_zero_approx(offset_x):
+		return signf(offset_x)
+	if not is_zero_approx(velocity.x):
+		return signf(velocity.x)
+	return -1.0 if anim.flip_h else 1.0
+
+
+func _process_head_slide(delta: float) -> void:
+	if is_dead or is_hurt:
+		_finish_head_slide()
+		return
+	if not is_instance_valid(_head_slide_support) or _head_slide_support.get("alive") == false:
+		_finish_head_slide()
+		return
+
+	_head_slide_time += delta
+	velocity.x = _head_slide_direction * HEAD_SLIDE_SPEED
+	velocity += get_gravity() * delta
+	anim.flip_h = _head_slide_direction < 0.0
+	move_and_slide()
+	_turn_head_slide_away_from_wall()
+
+	if _has_world_floor():
+		_finish_head_slide()
+		return
+	if _head_slide_time >= HEAD_SLIDE_MAX_TIME:
+		_finish_head_slide()
+		return
+
+	# Пока соскальзываем, gg показан в падении — как anbu при сходе с головы.
+	anim.play("Jump" if velocity.y < 0.0 else "Fall")
+
+
+func _turn_head_slide_away_from_wall() -> void:
+	# Если с выбранной стороны стена, соскальзываем в другую сторону.
+	for index in range(get_slide_collision_count()):
+		var collision: KinematicCollision2D = get_slide_collision(index)
+		if collision.get_collider() is CharacterBody2D:
+			continue
+		if collision.get_normal().x * _head_slide_direction < -0.5:
+			_head_slide_direction *= -1.0
+			return
+
+
+func _has_world_floor() -> bool:
+	if not is_on_floor():
+		return false
+	for index in range(get_slide_collision_count()):
+		var collision: KinematicCollision2D = get_slide_collision(index)
+		if collision.get_collider() is CharacterBody2D:
+			continue
+		if collision.get_normal().dot(Vector2.UP) >= cos(floor_max_angle):
+			return true
+	var collider: CollisionShape2D = $CollisionShape2D
+	var half_height: float = collider.shape.get_rect().size.y * collider.global_scale.abs().y * 0.5
+	var feet: Vector2 = collider.global_position + Vector2.DOWN * half_height
+	var excluded: Array[RID] = [get_rid()]
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy is CollisionObject2D:
+			excluded.append(enemy.get_rid())
+	var query := PhysicsRayQueryParameters2D.create(
+		feet + Vector2.UP * 2.0, feet + Vector2.DOWN * 4.0, collision_mask, excluded
+	)
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
+	return not hit.is_empty() and Vector2(hit["normal"]).dot(Vector2.UP) >= cos(floor_max_angle)
+
+
+func _finish_head_slide() -> void:
+	_head_slide_active = false
+	_head_slide_time = 0.0
+	_head_slide_support = null
+	_release_enemy_platform()
+
+
+func _release_enemy_platform() -> void:
 	if _enemy_platform_active:
 		platform_floor_layers = _saved_platform_layers
 		_enemy_platform_active = false
 
 
+func _start_aim() -> void:
+	# E включает прицел ровно впереди gg: спрятанный курсор не влияет на стартовое направление.
+	_aim_base_direction = Vector2(-1.0 if anim.flip_h else 1.0, 0.0)
+	_aim_mouse_turn = 0.0
+	aim_direction = _aim_base_direction
+
+
+func _set_aiming(value: bool) -> void:
+	if is_aiming == value:
+		return
+	is_aiming = value
+	# На прицеле курсор захватывается: просто спрятанный указатель упирается в край экрана
+	# и после этого перестаёт давать сдвиги, из-за чего линия замирает.
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED if value else Input.MOUSE_MODE_HIDDEN)
+
+
+func _input(event: InputEvent) -> void:
+	if not is_aiming:
+		return
+	# Управление мышью — это её сдвиг влево/вправо, а не позиция невидимого курсора.
+	if event is InputEventMouseMotion:
+		_aim_mouse_turn += event.relative.x
+
+
 func _update_aim() -> void:
-	var center: Vector2 = to_global(kunai_orbit_center)
-	var mouse_offset: Vector2 = get_global_mouse_position() - center
-	# Aim from the fixed center so a cursor inside the oval cannot reverse aim.
-	if not mouse_offset.is_zero_approx():
-		aim_direction = mouse_offset.normalized()
+	# После паузы или потери фокуса захват мог слететь — возвращаем его, иначе поворот замирает.
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	# Мышь поворачивает линию вокруг gg: вправо — по часовой, влево — против.
+	var turn: float = _aim_mouse_turn * aim_mouse_degrees_per_pixel
+	aim_direction = _aim_base_direction.rotated(deg_to_rad(turn))
 
 	if not is_zero_approx(aim_direction.x):
 		anim.flip_h = aim_direction.x < 0
@@ -231,7 +373,7 @@ func _get_teleport_path_exclusions() -> Array[RID]:
 func _start_kunai_throw() -> void:
 	if is_dead or is_hurt:
 		return
-	is_aiming = false
+	_set_aiming(false)
 	aim_line.hide()
 	is_throwing = true
 	throw_direction = aim_direction
@@ -310,7 +452,7 @@ func _on_animation_finished() -> void:
 func _start_teleport_combo() -> void:
 	is_teleport_combo = true
 	is_throwing = false
-	is_aiming = false
+	_set_aiming(false)
 	teleport_animation_finished = false
 	kunai_flight_finished = false
 	teleport_attack_started = false
@@ -336,7 +478,7 @@ func _process_teleport_combo() -> void:
 		if not teleport_animation_finished or not kunai_flight_finished:
 			return
 		global_position = _find_safe_teleport_position(teleport_position)
-		_move_and_bounce_from_enemies()
+		_move_and_slide_from_enemies()
 		teleport_attack_started = true
 		hit_bodies.clear()
 		anim.show()
@@ -443,15 +585,22 @@ func death() -> void:
 
 func _cancel_actions() -> void:
 	is_attacking = false
-	is_aiming = false
+	_set_aiming(false)
 	is_throwing = false
 	kunai_released = false
 	hit_bodies.clear()
 	aim_line.hide()
 	_finish_teleport_combo()
+	_finish_head_slide()
 
 	# An interrupted throw must not teleport gg after another throw has started.
 	if is_instance_valid(_active_kunai):
 		if _active_kunai.is_connected("flight_finished", _on_kunai_flight_finished):
 			_active_kunai.disconnect("flight_finished", _on_kunai_flight_finished)
 	_active_kunai = null
+
+
+func _exit_tree() -> void:
+	# Смена сцены не должна оставить курсор запертым в центре экрана.
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
