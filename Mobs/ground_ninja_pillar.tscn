@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://biqq77bnwowev"]
+
+[ext_resource type="Script" uid="uid://dx7nytle544qc" path="res://Mobs/ground_ninja_pillar.gd" id="1_behavior"]
+[ext_resource type="Texture2D" uid="uid://d1pcyfnyjsb3f" path="res://Mobs Sprites/GroundNinja.png" id="2_sprites"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rise_0"]
+atlas = ExtResource("2_sprites")
+region = Rect2(0, 1440, 112, 176)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rise_1"]
+atlas = ExtResource("2_sprites")
+region = Rect2(112, 1440, 112, 176)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rise_2"]
+atlas = ExtResource("2_sprites")
+region = Rect2(224, 1440, 112, 176)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_pillar"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rise_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rise_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rise_2")
+}],
+"loop": 0,
+"name": &"Rise",
+"speed": 10.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pillar"]
+resource_local_to_scene = true
+size = Vector2(44, 17)
+
+[node name="GroundNinjaPillar" type="StaticBody2D" unique_id=1936288767]
+collision_mask = 0
+script = ExtResource("1_behavior")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1994867927]
+position = Vector2(0, 6)
+scale = Vector2(0.558483, 0.558483)
+sprite_frames = SubResource("SpriteFrames_pillar")
+animation = &"Rise"
+centered = false
+offset = Vector2(-56, -174)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=941001327]
+position = Vector2(0, -8.5)
+shape = SubResource("RectangleShape2D_pillar")

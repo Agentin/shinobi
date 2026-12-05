@@ -19,6 +19,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 I18n="*res://i18n.gd"
+EnemyHealthBars="*res://Mobs/enemy_health_bars.gd"
 
 [debug]
 

@@ -1,5 +1,8 @@
 extends CharacterBody2D
 
+const KNOCKBACK := preload("res://Effects/knockback.gd")
+const STANDING_HEIGHT_PIXELS := 57.0
+
 const FIREBALL_SCENE := preload("res://Weapons/fireball.tscn")
 const FIREBALL_RELEASE_FRAME := 4
 const FIREBALL_TARGET_HEIGHT_FRACTION := 0.8
@@ -59,15 +62,16 @@ const RUN_UP_SPEED_RATIO := 0.6
 @export var walk_reference_speed: float = 80.0
 
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
-@onready var fireball_spawn: Marker2D = $AnimatedSprite2D/FireballSpawn
-@onready var attack_area: Area2D = $AttackArea
-@onready var attack_collision: CollisionShape2D = $AttackArea/CollisionShape2D
+# Сцена моба подключает атаки через узлы снаряда и ближнего удара.
+@onready var fireball_spawn := get_node_or_null("AnimatedSprite2D/FireballSpawn") as Marker2D
+@onready var attack_area := get_node_or_null("AttackArea") as Area2D
+@onready var attack_collision := get_node_or_null("AttackArea/CollisionShape2D") as CollisionShape2D
 @onready var body_collision: CollisionShape2D = $CollisionShape2D
 @onready var obstacle_check: RayCast2D = $JumpObstacleCheck
 @onready var head_check: RayCast2D = $JumpHeadCheck
 @onready var floor_check: RayCast2D = $JumpFloorCheck
 @onready var landing_check: RayCast2D = $JumpLandingCheck
-@onready var _attack_offset: Vector2 = attack_area.position
+@onready var _attack_offset: Vector2 = attack_area.position if attack_area != null else Vector2.ZERO
 
 var chase = false
 var alive = true
@@ -75,6 +79,7 @@ var is_attacking = false
 var is_hurt = false
 var is_jumping = false
 
+var _death_knockback := KNOCKBACK.new()
 var _player: Node2D
 var _cooldown_remaining: float = 0.0
 var _attack_hit = false
@@ -118,11 +123,12 @@ func _ready() -> void:
 	# Точка поста: патруль ходит вокруг неё, а не вокруг места, где моб оказался.
 	_patrol_anchor = global_position
 	anim.animation_finished.connect(_on_animation_finished)
-	anim.frame_changed.connect(_on_animation_frame_changed)
 	var candidate := get_node_or_null("../../Player/Player") as Node2D
 	if _is_player_body(candidate):
 		_player = candidate
-	_measure_fireball()
+	if fireball_spawn != null:
+		anim.frame_changed.connect(_on_animation_frame_changed)
+		_measure_fireball()
 	_update_attack_area()
 
 
@@ -136,6 +142,15 @@ func _measure_fireball() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if not alive:
+		_death_knockback.apply_velocity(self, delta)
+		move_and_slide()
+		if is_on_wall():
+			_death_knockback.stop()
+		if not anim.is_playing() and not _death_knockback.is_active():
+			queue_free()
+		return
+
 	if _escaping_actor and not is_instance_valid(_support_actor):
 		_finish_actor_escape()
 	var actor_floor: CharacterBody2D = _get_actor_floor()
@@ -151,8 +166,8 @@ func _physics_process(delta: float) -> void:
 	_turn_cooldown_remaining = maxf(_turn_cooldown_remaining - delta, 0.0)
 	_update_fireball_burst(delta)
 
-	# Смерть и получение урона прерывают подготовку и управление прыжком.
-	if not alive or is_hurt:
+	# Получение урона прерывает подготовку и управление прыжком.
+	if is_hurt:
 		velocity.x = 0.0
 		move_and_slide()
 		return
@@ -207,7 +222,7 @@ func _physics_process(delta: float) -> void:
 	)
 	if in_attack_range and _has_clear_attack_path(global_position, _player.global_position):
 		velocity.x = 0.0
-		if _cooldown_remaining <= 0.0:
+		if attack_area != null and attack_collision != null and _cooldown_remaining <= 0.0:
 			_start_attack()
 		else:
 			anim.play("Idle")
@@ -720,6 +735,8 @@ func _has_live_player() -> bool:
 
 
 func _update_attack_area() -> void:
+	if attack_area == null:
+		return
 	attack_area.position = Vector2(-absf(_attack_offset.x) if anim.flip_h else absf(_attack_offset.x), _attack_offset.y)
 
 
@@ -740,7 +757,7 @@ func _has_clear_attack_path(from: Vector2, to: Vector2) -> bool:
 
 
 func _try_start_fireball(offset: Vector2) -> bool:
-	if _fireball_cooldown_remaining > 0.0:
+	if fireball_spawn == null or _fireball_cooldown_remaining > 0.0:
 		return false
 	var distance: float = offset.length()
 	if distance < fireball_min_distance or distance > fireball_max_distance:
@@ -889,11 +906,15 @@ func _on_detector_body_exited(body: Node2D) -> void:
 
 
 func take_damage(amount: int) -> void:
+	take_knockback_damage(amount, 0.0)
+
+
+func take_knockback_damage(amount: int, direction_x: float) -> void:
 	if not alive or amount <= 0:
 		return
 	health = maxi(health - amount, 0)
 	if health <= 0:
-		death()
+		death(direction_x)
 		return
 	_cancel_jump()
 	is_attacking = false
@@ -907,7 +928,7 @@ func take_damage(amount: int) -> void:
 	anim.play("Damage")
 
 
-func death() -> void:
+func death(direction_x: float = 0.0) -> void:
 	if not alive:
 		return
 	_cancel_jump()
@@ -920,14 +941,15 @@ func death() -> void:
 	is_hurt = false
 	_attack_hit = true
 	velocity.x = 0.0
+	_death_knockback.start(self, anim, direction_x, STANDING_HEIGHT_PIXELS)
+	set_deferred(&"collision_layer", 0)
+	anim.speed_scale = 1.0
 	anim.stop()
 	anim.play("Death")
 
 
 func _on_animation_finished() -> void:
 	if not alive:
-		if anim.animation == "Death":
-			queue_free()
 		return
 	if anim.animation == "Damage" and is_hurt:
 		is_hurt = false

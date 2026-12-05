@@ -67,4 +67,7 @@ func _hit() -> void:
 	explosion.show()
 	explosion.play("Explode")
 	if hit_player:
-		player.call("take_damage", damage)
+		if player.has_method("take_knockback_damage"):
+			player.call("take_knockback_damage", damage, direction.x)
+		else:
+			player.call("take_damage", damage)

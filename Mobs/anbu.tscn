@@ -161,7 +161,7 @@ animations = [{
 "speed": 5.0
 }, {
 "frames": [{
-"duration": 1.0,
+"duration": 0.5,
 "texture": SubResource("AtlasTexture_uyuxq")
 }, {
 "duration": 1.0,
@@ -170,7 +170,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_nqi2n")
 }, {
-"duration": 1.0,
+"duration": 1.5,
 "texture": SubResource("AtlasTexture_gybbv")
 }],
 "loop": 0,
@@ -279,7 +279,7 @@ script = ExtResource("1_8neyt")
 position = Vector2(-1.0000001, -4)
 scale = Vector2(0.54334074, 0.54334074)
 sprite_frames = SubResource("SpriteFrames_qfbce")
-animation = &"Walk"
+animation = &"Attack1"
 autoplay = "Idle"
 
 [node name="FireballSpawn" type="Marker2D" parent="AnimatedSprite2D" unique_id=1705168336]
@@ -289,7 +289,6 @@ position = Vector2(25, -12.395)
 shape = SubResource("CapsuleShape2D_qfbce")
 
 [node name="Detector" type="Area2D" parent="." unique_id=1655522065]
-visible = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Detector" unique_id=994564689]
 shape = SubResource("CircleShape2D_qfbce")
