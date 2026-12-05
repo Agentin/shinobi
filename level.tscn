@@ -685,7 +685,6 @@ tile_set = SubResource("TileSet_qfbce")
 [node name="PauseMenu" type="CanvasLayer" parent="." unique_id=200892643]
 process_mode = 3
 layer = 10
-visible = false
 script = ExtResource("10_pause")
 
 [node name="Root" type="Control" parent="PauseMenu" unique_id=960215362]
@@ -710,7 +709,6 @@ grow_vertical = 2
 color = Color(0, 0, 0, 0.6)
 
 [node name="VBox" type="VBoxContainer" parent="PauseMenu/Root" unique_id=2134131532]
-visible = false
 layout_mode = 0
 anchor_left = 0.5
 anchor_top = 0.5
@@ -748,3 +746,4 @@ text = "Выход"
 stream = ExtResource("11_music")
 volume_db = -10.0
 script = ExtResource("12_music")
+
