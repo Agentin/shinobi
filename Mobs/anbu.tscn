@@ -303,23 +303,19 @@ shape = SubResource("RectangleShape2D_6kuho")
 
 [node name="JumpObstacleCheck" type="RayCast2D" parent="." unique_id=485270372]
 position = Vector2(0, 9)
-enabled = false
 target_position = Vector2(28, 0)
 hit_from_inside = true
 
 [node name="JumpHeadCheck" type="RayCast2D" parent="." unique_id=340873703]
 position = Vector2(0, -14)
-enabled = false
 target_position = Vector2(0, -20)
 hit_from_inside = true
 
 [node name="JumpFloorCheck" type="RayCast2D" parent="." unique_id=1403357199]
 position = Vector2(18, 0)
-enabled = false
 target_position = Vector2(0, 27)
 
 [node name="JumpLandingCheck" type="RayCast2D" parent="." unique_id=1325189657]
-enabled = false
 target_position = Vector2(0, 120)
 hit_from_inside = true
 

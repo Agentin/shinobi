@@ -481,18 +481,14 @@ collision_layer = 0
 shape = SubResource("CircleShape2D_detector")
 
 [node name="JumpObstacleCheck" type="RayCast2D" parent="." unique_id=833518062]
-enabled = false
 hit_from_inside = true
 
 [node name="JumpHeadCheck" type="RayCast2D" parent="." unique_id=301707596]
-enabled = false
 hit_from_inside = true
 
 [node name="JumpFloorCheck" type="RayCast2D" parent="." unique_id=285594366]
-enabled = false
 
 [node name="JumpLandingCheck" type="RayCast2D" parent="." unique_id=464712411]
-enabled = false
 hit_from_inside = true
 
 [connection signal="body_entered" from="Detector" to="." method="_on_detector_body_entered"]

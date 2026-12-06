@@ -77,7 +77,7 @@ func _on_resume() -> void:
 
 func _on_restart() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://level.tscn")
+	get_tree().reload_current_scene()
 
 func _on_main_menu() -> void:
 	get_tree().paused = false

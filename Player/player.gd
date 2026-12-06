@@ -158,9 +158,12 @@ func _physics_process(delta: float) -> void:
 	if is_throwing:
 		velocity.x = 0
 	else:
-		if Input.is_action_just_pressed("jump") and is_on_floor() and not _enemy_platform_active:
-			velocity.y = JUMP_VELOCITY
-			Sfx.play("jump")
+		if Input.is_action_just_pressed("jump"):
+			if is_on_floor() and not _enemy_platform_active:
+				velocity.y = JUMP_VELOCITY
+				Sfx.play("jump")
+			elif _start_wall_bounce():
+				Sfx.play("jump")
 
 		if direction != 0:
 			velocity.x = direction * SPEED

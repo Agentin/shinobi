@@ -841,6 +841,7 @@ func take_knockback_damage(amount: int, direction_x: float) -> void:
 	velocity.x = 0.0
 	anim.stop()
 	anim.play("Damage")
+	Sfx.play("enemy_hurt")
 
 
 func death(direction_x: float = 0.0) -> void:

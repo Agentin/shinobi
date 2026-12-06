@@ -1997,62 +1997,6 @@ shape = SubResource("Shape_west")
 position = Vector2(10096, 296)
 shape = SubResource("Shape_east")
 
-[node name="PauseMenu" type="CanvasLayer" parent="." unique_id=200892643]
-process_mode = 3
-layer = 10
-script = ExtResource("10_pause")
-
-[node name="Root" type="Control" parent="PauseMenu" unique_id=960215362]
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Dim" type="ColorRect" parent="PauseMenu/Root" unique_id=724120385]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0.6)
-
-[node name="VBox" type="VBoxContainer" parent="PauseMenu/Root" unique_id=2134131532]
-layout_mode = 0
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -172.5
-offset_top = -135.0
-offset_right = 172.5
-offset_bottom = 135.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 16
-
-[node name="Resume" type="Button" parent="PauseMenu/Root/VBox" unique_id=982705856]
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Продолжить"
-
-[node name="Restart" type="Button" parent="PauseMenu/Root/VBox" unique_id=1097319083]
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Заново"
-
-[node name="MainMenu" type="Button" parent="PauseMenu/Root/VBox" unique_id=90057873]
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "В главное меню"
-
-[node name="Quit" type="Button" parent="PauseMenu/Root/VBox" unique_id=926647894]
-layout_mode = 2
-theme_override_font_sizes/font_size = 32
-text = "Выход"
-
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1008084371]
 stream = ExtResource("11_music")
 volume_db = -10.0
