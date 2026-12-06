@@ -94,7 +94,9 @@ func _hit_body(body: Node2D) -> void:
 			var body_rid: RID = body.get_rid()
 			if not pierced_rids.has(body_rid):
 				pierced_rids.append(body_rid)
-		if body.has_method("take_damage"):
+		if body.has_method("take_knockback_damage"):
+			body.call("take_knockback_damage", damage, direction.x)
+		elif body.has_method("take_damage"):
 			body.call("take_damage", damage)
 		return
 

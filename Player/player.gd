@@ -1,7 +1,22 @@
 extends CharacterBody2D
 
+signal health_changed(current_health: int)
+
+const MAX_HEALTH := 100
 const SPEED = 300.0
 const JUMP_VELOCITY = -400.0
+const DOWN_UP := &"DownUp"
+# Высота видимого силуэта в кадре Idle до масштабирования.
+const STANDING_HEIGHT_PIXELS := 70.0
+const WALL_BOUNCE_SPEED = 320.0
+const WALL_BOUNCE_JUMP_VELOCITY = -340.0
+# Первые кадры после отскока ввод не перебивает импульс от стены.
+const WALL_BOUNCE_LOCK_TIME = 0.18
+const WALL_BOUNCE_COOLDOWN = 0.25
+# Насколько далеко за край тела ищем стену: упереться можно и без движения в неё.
+const WALL_BOUNCE_PROBE = 4.0
+# Наклонные поверхности отскоком не считаем: нужна почти вертикальная стена.
+const WALL_BOUNCE_MIN_NORMAL_X = 0.6
 const HEAD_SLIDE_SPEED = 140.0
 const HEAD_SLIDE_MAX_TIME = 0.8
 const ATTACK_DAMAGE = 20
@@ -10,22 +25,38 @@ const ATTACK_END_FRAME = 3
 const KUNAI_RELEASE_FRAME = 2
 const TELEPORT_ATTACK_DAMAGE = 20
 const KUNAI_SCENE = preload("res://Weapons/kunai.tscn")
+const AIM_EFFECT_SCRIPT := preload("res://Effects/aim_effect.gd")
+const KNOCKBACK := preload("res://Effects/knockback.gd")
 
+@export var test_immortality: bool = false
 @export var kunai_distance: float = 60.0
 # An oval around the visible body, including the extended arm in Brosok.
 @export var kunai_orbit_center: Vector2 = Vector2(-1.76, -5.0)
 @export var kunai_orbit_radii: Vector2 = Vector2(26.0, 28.0)
 # На сколько градусов поворачивается линия прицела за 1 пиксель движения мыши по горизонтали.
 @export var aim_mouse_degrees_per_pixel: float = 0.25
+@export_group("Aim effect")
+# Замедление времени при нажатии E и длительность эффекта в секундах.
+@export_range(0.05, 1.0, 0.05) var aim_time_scale: float = 0.25
+@export var aim_effect_duration: float = 2.0
+# Полосы эффекта — 0.9 от длины жёлтой линии прицела.
+@export_range(0.1, 1.5, 0.05) var aim_effect_line_ratio: float = 0.9
 
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 @onready var attack_area: Area2D = $AttackArea
+@onready var _attack_offset_x: float = absf(attack_area.position.x)
 @onready var kunai_spawn: Marker2D = $KunaiSpawn
 @onready var aim_line: Line2D = $AimLine
 
-var health = 100
+var health: int = MAX_HEALTH:
+	set(value):
+		if health == value:
+			return
+		health = value
+		health_changed.emit(health)
 var is_hurt = false
 var is_dead = false
+var _knockback := KNOCKBACK.new()
 var _active_kunai: Area2D
 var _enemy_platform_active = false
 var _saved_platform_layers: int = 0
@@ -52,6 +83,11 @@ var teleport_attack_started = false
 var teleport_position: Vector2 = Vector2.ZERO
 var teleport_start_position: Vector2 = Vector2.ZERO
 
+var _wall_bounce_direction: float = 1.0
+var _wall_bounce_lock_remaining: float = 0.0
+var _wall_bounce_cooldown_remaining: float = 0.0
+var _aim_effect: Node
+
 
 func _ready() -> void:
 	anim.animation_finished.connect(_on_animation_finished)
@@ -64,11 +100,15 @@ func _physics_process(delta: float) -> void:
 	if health <= 0 and not is_dead:
 		death()
 
+	_wall_bounce_lock_remaining = maxf(_wall_bounce_lock_remaining - delta, 0.0)
+	_wall_bounce_cooldown_remaining = maxf(_wall_bounce_cooldown_remaining - delta, 0.0)
+
 	# Damage and Death take priority over movement, attacks and teleportation.
 	if is_dead or is_hurt:
-		velocity.x = 0.0
-		velocity += get_gravity() * delta
+		_knockback.apply_velocity(self, delta)
 		_move_and_slide_from_enemies()
+		if is_on_wall():
+			_knockback.stop()
 		return
 
 	if is_teleport_combo:
@@ -99,7 +139,8 @@ func _physics_process(delta: float) -> void:
 		if is_aiming:
 			_update_aim()
 		elif not is_throwing:
-			if direction != 0:
+			# На отскоке спрайт смотрит от стены, а не туда, куда жмут.
+			if direction != 0 and _wall_bounce_lock_remaining <= 0.0:
 				anim.flip_h = direction < 0
 			if Input.is_action_just_pressed("attack"):
 				is_attacking = true
@@ -112,10 +153,7 @@ func _physics_process(delta: float) -> void:
 	if is_attacking and direction != 0:
 		anim.flip_h = direction < 0
 
-	attack_area.position = Vector2(
-		-30.0 if anim.flip_h else 30.0,
-		-10.0
-	)
+	attack_area.position.x = -_attack_offset_x if anim.flip_h else _attack_offset_x
 
 	if is_throwing:
 		velocity.x = 0
@@ -151,6 +189,10 @@ func _physics_process(delta: float) -> void:
 	if is_throwing:
 		return
 
+	# Отскок: пока играет Otskok, обычный выбор анимации не вмешивается.
+	if anim.animation == "Otskok" and anim.is_playing() and not is_on_floor():
+		return
+
 	if not is_on_floor() or velocity.y < 0.0:
 		Sfx.stop_run()
 		if velocity.y < 0:
@@ -163,6 +205,61 @@ func _physics_process(delta: float) -> void:
 	else:
 		anim.play("Idle")
 		Sfx.stop_run()
+
+
+# Отскок от стены по второму нажатию прыжка: в воздухе у стены gg отталкивается
+# от неё и улетает в противоположную сторону.
+func _start_wall_bounce() -> bool:
+	# Атака не должна прерываться отскоком: её анимация иначе не доиграет.
+	if is_on_floor() or is_attacking or _wall_bounce_cooldown_remaining > 0.0:
+		return false
+	var normal: Vector2 = _wall_normal_for_bounce()
+	if is_zero_approx(normal.x):
+		return false
+	_wall_bounce_direction = signf(normal.x)
+	velocity.x = _wall_bounce_direction * WALL_BOUNCE_SPEED
+	velocity.y = WALL_BOUNCE_JUMP_VELOCITY
+	_wall_bounce_lock_remaining = WALL_BOUNCE_LOCK_TIME
+	_wall_bounce_cooldown_remaining = WALL_BOUNCE_COOLDOWN
+	anim.flip_h = _wall_bounce_direction < 0.0
+	anim.stop()
+	anim.play("Otskok")
+	return true
+
+
+# Нормаль стены для отскока: сначала контакт из move_and_slide, потом короткий
+# луч в сторону — прижаться к стене можно и не удерживая направление в неё.
+func _wall_normal_for_bounce() -> Vector2:
+	if is_on_wall():
+		var contact_normal: Vector2 = get_wall_normal()
+		if absf(contact_normal.x) >= WALL_BOUNCE_MIN_NORMAL_X:
+			return contact_normal
+	return _probe_wall_normal()
+
+
+func _probe_wall_normal() -> Vector2:
+	var half_size: Vector2 = _body_half_size()
+	var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+	var from: Vector2 = global_position
+	for side in [-1.0, 1.0]:
+		var query := PhysicsRayQueryParameters2D.create(
+			from,
+			from + Vector2(side * (half_size.x + WALL_BOUNCE_PROBE), 0.0),
+			collision_mask,
+			_get_teleport_path_exclusions()
+		)
+		var hit: Dictionary = space.intersect_ray(query)
+		if hit.is_empty():
+			continue
+		var normal: Vector2 = hit["normal"]
+		if absf(normal.x) >= WALL_BOUNCE_MIN_NORMAL_X:
+			return normal
+	return Vector2.ZERO
+
+
+func _body_half_size() -> Vector2:
+	var collider: CollisionShape2D = $CollisionShape2D
+	return collider.shape.get_rect().size * collider.global_scale.abs() * 0.5
 
 
 func _move_and_slide_from_enemies() -> void:
@@ -303,6 +400,26 @@ func _start_aim() -> void:
 	_aim_base_direction = Vector2(-1.0 if anim.flip_h else 1.0, 0.0)
 	_aim_mouse_turn = 0.0
 	aim_direction = _aim_base_direction
+	_play_aim_effect()
+
+
+# Замедление и ч/б экран с полосами, пока зажата E (не дольше aim_effect_duration).
+func _play_aim_effect() -> void:
+	if not is_instance_valid(_aim_effect):
+		_aim_effect = AIM_EFFECT_SCRIPT.new()
+		add_child(_aim_effect)
+	# Жёлтая линия нарисована в мире и растягивается зумом камеры: полосы
+	# должны быть 0.9 от того, что видно на экране, а не от мировых единиц.
+	var zoom: float = 1.0
+	var camera := get_node_or_null("Camera2D") as Camera2D
+	if camera != null:
+		zoom = absf(camera.zoom.x)
+	_aim_effect.call(
+		"play",
+		kunai_distance * aim_effect_line_ratio * zoom,
+		aim_effect_duration,
+		aim_time_scale
+	)
 
 
 func _set_aiming(value: bool) -> void:
@@ -312,6 +429,9 @@ func _set_aiming(value: bool) -> void:
 	# На прицеле курсор захватывается: просто спрятанный указатель упирается в край экрана
 	# и после этого перестаёт давать сдвиги, из-за чего линия замирает.
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED if value else Input.MOUSE_MODE_HIDDEN)
+	if not value and is_instance_valid(_aim_effect):
+		# Сняли прицел раньше срока — гасим и замедление, и ч/б картинку.
+		_aim_effect.call("cancel")
 
 
 func _input(event: InputEvent) -> void:
@@ -426,10 +546,21 @@ func _deal_attack_damage() -> void:
 	for body in attack_area.get_overlapping_bodies():
 		if body == self or not is_instance_valid(body):
 			continue
+		_hit_attack_target(body, ATTACK_DAMAGE)
 
-		if body.has_method("take_damage") and not hit_bodies.has(body):
-			hit_bodies.append(body)
-			body.call("take_damage", ATTACK_DAMAGE)
+
+func _hit_attack_target(body: Node2D, amount: int, direction_x: float = 0.0) -> void:
+	if not body.has_method("take_damage") or hit_bodies.has(body):
+		return
+	hit_bodies.append(body)
+	if body.is_in_group(&"enemies") and body.has_method("take_knockback_damage"):
+		if is_zero_approx(direction_x):
+			direction_x = body.global_position.x - global_position.x
+		if is_zero_approx(direction_x):
+			direction_x = -1.0 if anim.flip_h else 1.0
+		body.call("take_knockback_damage", amount, direction_x)
+	else:
+		body.call("take_damage", amount)
 
 
 func _on_animation_finished() -> void:
@@ -438,8 +569,9 @@ func _on_animation_finished() -> void:
 			get_tree().call_deferred("change_scene_to_file", "res://menu.tscn")
 		return
 	if is_hurt:
-		if anim.animation == "Damage":
+		if anim.animation == &"Damage" or anim.animation == DOWN_UP:
 			is_hurt = false
+			_knockback.stop()
 		return
 
 	if anim.animation == "SimpleAttack":
@@ -538,10 +670,9 @@ func _deal_teleport_attack_damage() -> void:
 	query.collision_mask = 1
 	query.exclude = [get_rid()]
 	for hit in get_world_2d().direct_space_state.intersect_shape(query):
-		var body = hit["collider"]
-		if is_instance_valid(body) and body.has_method("take_damage") and not hit_bodies.has(body):
-			hit_bodies.append(body)
-			body.call("take_damage", TELEPORT_ATTACK_DAMAGE)
+		var body := hit["collider"] as Node2D
+		if is_instance_valid(body):
+			_hit_attack_target(body, TELEPORT_ATTACK_DAMAGE, throw_direction.x)
 
 
 func _finish_teleport_combo() -> void:
@@ -554,24 +685,32 @@ func _finish_teleport_combo() -> void:
 
 
 func take_damage(amount: int) -> void:
-	# Мёртвый гг не получает урон.
-	# Нулевой и отрицательный урон игнорируем.
-	if is_dead or amount <= 0:
+	_play_damage_reaction(amount, &"Damage")
+
+
+func take_knockback_damage(amount: int, direction_x: float) -> void:
+	if not _play_damage_reaction(amount, DOWN_UP):
 		return
+	_knockback.start(self, anim, direction_x, STANDING_HEIGHT_PIXELS)
+
+
+func _play_damage_reaction(amount: int, reaction: StringName) -> bool:
+	if is_dead or amount <= 0:
+		return false
 
 	# Пока гг телепортируется и ещё не начал атаку
 	# в точке назначения — полностью игнорируем урон.
 	if is_teleport_combo and not teleport_attack_started:
-		return
-	
-	if is_dead or amount <= 0:
-		return
+		return false
 
-	health = maxi(health - amount, 0)
+	var minimum_health := 1 if test_immortality else 0
+	health = maxi(health - amount, minimum_health)
 	if health <= 0:
 		death()
-		return
+		return false
 
+	if is_hurt and anim.animation == DOWN_UP and reaction == &"Damage":
+		return false
 	_cancel_actions()
 	is_hurt = true
 	anim.stop()
