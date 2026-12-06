@@ -1,7 +1,7 @@
 # Bug Reports — Shinobi
 
 Сводный журнал дефектов и UX-замечаний, найденных в ходе ручного тестирования.
-Источник шагов и наблюдений — [02-test-sessions/tets1](./02-test-sessions/tets1).
+Источник шагов и наблюдений — [02-test-sessions/tets1](shinobi/docs/tasts/02-test-sessions/tets1).
 
 ## BUG-01: Pause menu has no exit option
 
