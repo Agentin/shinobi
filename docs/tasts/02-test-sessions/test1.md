@@ -24,7 +24,7 @@
 Возможно, текущее поведение — намеренное решение (например, пауза только для приостановки). Но с точки зрения UX это неочевидно: пользователь ожидает возможности выйти.
 
 ### Найденные дефекты
-- **BUG-02** — Pause menu has no exit option. См. [03-bug-reports/bagi1](./03-bug-reports).
+- **BUG-02** — Pause menu has no exit option. См. [03-bug-reports/bagi1](./tasts/03-bug-reports).
 
 ---
 
