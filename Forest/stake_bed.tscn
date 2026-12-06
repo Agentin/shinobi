@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Forest/trap_contact.gd" id="1_contact"]
+[ext_resource type="Texture2D" path="res://Weapons/KUNAI_MINATO.png" id="2_spike"]
+[ext_resource type="Texture2D" path="res://Tiles/Sengoku_Pixel_Pack/terrain/tr_sengoku_set_wood_platform_top_M.png" id="3_wood"]
+
+[sub_resource type="AtlasTexture" id="Batten"]
+atlas = ExtResource("3_wood")
+region = Rect2(0, 2, 32, 6)
+
+[node name="StakeBed" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("1_contact")
+
+[node name="Spikes" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-30, 0, -30, -3, -28, -14, -24, -4, -19, -4, -15, -16, -12, -5, -8, -4, -3, -18, 0, -4, 5, -5, 9, -15, 12, -4, 18, -4, 24, -17, 26, -4, 30, -2, 30, 0)
+
+[node name="WestSpear" type="Sprite2D" parent="."]
+position = Vector2(-25, 2)
+rotation = -1.73
+scale = Vector2(0.88, 0.72)
+texture = ExtResource("2_spike")
+offset = Vector2(10.5, 0)
+
+[node name="LeaningSpear" type="Sprite2D" parent="."]
+position = Vector2(-17, 2)
+rotation = -1.48
+scale = Vector2(0.96, 0.72)
+texture = ExtResource("2_spike")
+offset = Vector2(10.5, 0)
+
+[node name="CentreSpear" type="Sprite2D" parent="."]
+position = Vector2(-3, 2)
+rotation = -1.57
+scale = Vector2(1.05, 0.82)
+texture = ExtResource("2_spike")
+offset = Vector2(10.5, 0)
+
+[node name="ShortSpear" type="Sprite2D" parent="."]
+position = Vector2(9, 2)
+rotation = -1.63
+scale = Vector2(0.92, 0.76)
+texture = ExtResource("2_spike")
+offset = Vector2(10.5, 0)
+
+[node name="EastSpear" type="Sprite2D" parent="."]
+position = Vector2(22, 2)
+rotation = -1.44
+scale = Vector2(0.99, 0.77)
+texture = ExtResource("2_spike")
+offset = Vector2(10.5, 0)
+
+[node name="Footing" type="Sprite2D" parent="."]
+position = Vector2(0, -1.5)
+scale = Vector2(1.94, 0.83)
+texture = SubResource("Batten")
+
+[node name="WestBinding" type="Polygon2D" parent="."]
+color = Color(0.72, 0.29, 0.16, 1)
+polygon = PackedVector2Array(-23, -5, -21, -5, -22, 1, -24, 1)
+
+[node name="EastBinding" type="Polygon2D" parent="."]
+color = Color(0.72, 0.29, 0.16, 1)
+polygon = PackedVector2Array(17, -5, 19, -5, 18, 1, 16, 1)
