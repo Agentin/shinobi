@@ -422,7 +422,7 @@ limit_left = -5000
 limit_right = 5000
 limit_bottom = 656
 position_smoothing_enabled = true
-position_smoothing_speed = 4.0
+position_smoothing_speed = 2.5
 script = SubResource("GDScript_od3ui")
 
 [node name="AttackArea" type="Area2D" parent="." unique_id=178500777]

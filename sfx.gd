@@ -9,7 +9,7 @@ const SOUNDS := {
 	"throw": "res://Sounds/throw.wav",
 	"teleport": "res://Sounds/teleport.wav",
 	"hurt": "res://Sounds/hurt.wav",
-	"run": "res://Sounds/run.wav",
+	"run": "res://Sounds/run.ogg",
 }
 
 var _players := {}
