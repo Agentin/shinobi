@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://dvbjjs3cr2fxj" path="res://bg.tscn" id="2_ouk20"]
 [ext_resource type="PackedScene" uid="uid://c15s4ibpssf67" path="res://woods.tscn" id="3_mae5d"]
 [ext_resource type="Script" path="res://settings_menu.gd" id="4_settings"]
+[ext_resource type="AudioStream" path="res://Music/Kawarayu.ogg" id="5_music"]
+[ext_resource type="Script" uid="uid://rvnrx77rfvfx" path="res://music.gd" id="6_music"]
 
 [node name="Menu" type="Node2D" unique_id=1256193662]
 script = ExtResource("1_lti8b")
@@ -32,6 +34,11 @@ text = "Settings"
 [node name="BG" parent="." unique_id=1411615550 instance=ExtResource("2_ouk20")]
 
 [node name="Woods" parent="." unique_id=726194461 instance=ExtResource("3_mae5d")]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_music")
+volume_db = -12.0
+script = ExtResource("6_music")
 
 [node name="SettingsMenu" type="CanvasLayer" parent="."]
 layer = 10

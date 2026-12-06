@@ -1,15 +1,15 @@
 extends Node
 
 # Менеджер звуков. Клади файлы в res://Sounds/ и вызывай Sfx.play("jump").
-# Если файла нет — звук просто не проиграется (без ошибок).
+# Если файла нет — звук не проиграется (без ошибок).
 
 const SOUNDS := {
-	"jump": "res://Sounds/jump.ogg",
-	"swing": "res://Sounds/swing.ogg",
-	"throw": "res://Sounds/throw.ogg",
-	"teleport": "res://Sounds/teleport.ogg",
-	"hurt": "res://Sounds/hurt.ogg",
-	"run": "res://Sounds/run.ogg",
+	"jump": "res://Sounds/jump.wav",
+	"swing": "res://Sounds/swing.wav",
+	"throw": "res://Sounds/throw.wav",
+	"teleport": "res://Sounds/teleport.wav",
+	"hurt": "res://Sounds/hurt.wav",
+	"run": "res://Sounds/run.wav",
 }
 
 var _players := {}
@@ -28,6 +28,8 @@ func _ready() -> void:
 		_run_player.stream = load(SOUNDS["run"])
 		if _run_player.stream is AudioStreamOggVorbis:
 			(_run_player.stream as AudioStreamOggVorbis).loop = true
+		elif _run_player.stream is AudioStreamWAV:
+			(_run_player.stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
 		add_child(_run_player)
 
 func play(key: String) -> void:

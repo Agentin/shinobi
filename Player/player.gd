@@ -123,7 +123,7 @@ func _physics_process(delta: float) -> void:
 	# Контакт с опорой обновляется и на земле: моб не должен становиться полом.
 	velocity += get_gravity() * delta
 
-	var direction := Input.get_axis("ui_left", "ui_right")
+	var direction := Input.get_axis("move_left", "move_right")
 	var is_busy: bool = is_attacking or is_throwing
 
 	if not is_busy:
@@ -158,7 +158,7 @@ func _physics_process(delta: float) -> void:
 	if is_throwing:
 		velocity.x = 0
 	else:
-		if Input.is_action_just_pressed("ui_accept") and is_on_floor() and not _enemy_platform_active:
+		if Input.is_action_just_pressed("jump") and is_on_floor() and not _enemy_platform_active:
 			velocity.y = JUMP_VELOCITY
 			Sfx.play("jump")
 
@@ -716,6 +716,7 @@ func _play_damage_reaction(amount: int, reaction: StringName) -> bool:
 	anim.stop()
 	anim.play("Damage")
 	Sfx.play("hurt")
+	return true
 
 
 func death() -> void:
