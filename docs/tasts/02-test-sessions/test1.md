@@ -24,7 +24,7 @@
 Возможно, текущее поведение — намеренное решение (например, пауза только для приостановки). Но с точки зрения UX это неочевидно: пользователь ожидает возможности выйти.
 
 ### Найденные дефекты
-- **BUG-02** — Pause menu has no exit option. См. [03-bug-reports/bagi1](./tasts/03-bug-reports).
+- **BUG-01** — Pause menu has no exit option. См. [03-bug-reports/bagi1](./tasts/03-bug-reports).
 
 ---
 
@@ -47,7 +47,7 @@
 - Значение «1 HP» держится бесконечно — фактически персонаж бессмертен.
 
 ### Найденные дефекты
-- **BUG-01** — Player is immortal (HP floor = 1). См. [03-bug-reports/bagi1](./03-bug-reports.md#bug-01-player-is-immortal-hp-floor--1).
+- **BUG-02** — Player is immortal (HP floor = 1). 
 
 ---
 
@@ -76,5 +76,5 @@
 **Фактический результат:** вверху оказывается **невидимая стена**. Никакой обратной связи — игрок испытывает разочарование.
 
 ### Найденные дефекты / UX-замечания
-- **UX-01** — No controls tutorial / key bindings screen. См. [03-bug-reports/bagi1](./03-bug-reports.md#ux-01-no-controls-tutorial--key-bindings-screen).
-- **UX-02** — Invisible wall on left side, no reward for shuriken-climb. См. [03-bug-reports/bagi1](./03-bug-reports.md#ux-02-invisible-wall-on-left-side-no-reward-for-shuriken-climb).
+- **UX-01** — No controls tutorial / key bindings screen. 
+- **UX-02** — Invisible wall on left side, no reward for shuriken-climb.
