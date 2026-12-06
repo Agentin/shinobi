@@ -82,15 +82,4 @@ HP никогда не опускается ниже 1. Персонаж фак�
 Награда за нестандартное использование механики: пасхалка (торт, табличка «Ты молодец», бонус).
 
 ### Actual Result
-Невидимая стена, никакой обратной связи.
-
----
-
-## Сводка
-
-| ID | Название | Тип | Severity | Статус |
-|---|---|---|---|---|
-| BUG-01 | Player is immortal | Bug | Critical | Open |
-| BUG-02 | No exit option in pause | Bug/UX | Medium | Open (требует подтверждения) |
-| UX-01 | No controls tutorial | UX | Medium | Open |
-| UX-02 | Invisible wall / no reward | UX/Level | Low | Open |
+никакой обратной связи.
