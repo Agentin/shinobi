@@ -1,4 +1,4 @@
-extends CharacterBody2D
+extends "res://Mobs/ninja_movement.gd"
 
 const KNOCKBACK := preload("res://Effects/knockback.gd")
 const STANDING_HEIGHT_PIXELS := 64.0
@@ -66,7 +66,6 @@ const SPRITE_FEET_Y := 38.0
 
 @onready var anim: AnimatedSprite2D = $AnimatedSprite2D
 @onready var katon_flame: AnimatedSprite2D = $AnimatedSprite2D/KatonFlame
-@onready var body_collision: CollisionShape2D = $CollisionShape2D
 @onready var obstacle_check: RayCast2D = $JumpObstacleCheck
 @onready var head_check: RayCast2D = $JumpHeadCheck
 @onready var floor_check: RayCast2D = $JumpFloorCheck
@@ -78,7 +77,6 @@ var is_hurt = false
 var is_jumping = false
 
 var _death_knockback := KNOCKBACK.new()
-var _player: Node2D
 var _attack_animation: StringName = &""
 var _attack_frame_time: float = 0.0
 var _attack_cooldown_remaining: float = 0.0
@@ -170,6 +168,8 @@ func _physics_process(delta: float) -> void:
 		if chase and _has_live_player():
 			# В падении тормозим у гг, а не пролетаем мимо на полной скорости.
 			velocity.x = _air_desired_velocity(delta)
+			if _lava_ahead(velocity.x * delta):
+				velocity.x = 0.0
 		else:
 			velocity.x = 0.0
 		_move_in_air(delta)
@@ -202,7 +202,7 @@ func _physics_process(delta: float) -> void:
 	var under_player: bool = absf(offset.x) <= face_dead_zone and target_above
 	_update_jump_sensors(direction)
 	var blocked: bool = obstacle_check.is_colliding()
-	var at_edge: bool = not floor_check.is_colliding()
+	var at_edge: bool = not floor_check.is_colliding() or _lava_ahead(direction * speed * delta)
 	# Вплотную к стене дуга прыжка упирается в неё и план не находится.
 	# Поэтому сначала отходим назад, пока не появится проходимая траектория.
 	if _run_up_remaining > 0.0:
@@ -274,7 +274,9 @@ func _process_attack(delta: float) -> void:
 
 func _sword_hit() -> void:
 	var model_width: float = STANDING_WIDTH_PIXELS * absf(anim.global_scale.x)
-	move_and_collide(Vector2(_facing * model_width * SWORD_LUNGE_WIDTHS, 0.0))
+	var lunge := _facing * model_width * SWORD_LUNGE_WIDTHS
+	if not _lava_ahead(lunge):
+		move_and_collide(Vector2(lunge, 0.0))
 	var center: Vector2 = global_position + Vector2(_facing * model_width * 0.5, 0.0)
 	var hit_size := Vector2(model_width, _body_half_size().y * 2.0)
 	_try_hit_player(center, hit_size, SWORD_DAMAGE)
@@ -354,7 +356,8 @@ func _process_patrol(delta: float) -> void:
 
 	var direction: float = _patrol_direction
 	_update_jump_sensors(direction)
-	if obstacle_check.is_colliding() or not floor_check.is_colliding() or _patrol_out_of_bounds():
+	var unsafe_step := _lava_ahead(direction * patrol_speed * delta)
+	if unsafe_step or obstacle_check.is_colliding() or not floor_check.is_colliding() or _patrol_out_of_bounds():
 		# Обратная дорога перекрыта стеной или обрывом: пост переносим сюда,
 		# иначе моб навсегда замирает у препятствия и никуда не ходит.
 		if _patrol_returning:
@@ -477,6 +480,8 @@ func _can_step_off(direction: float) -> bool:
 	var normal: Vector2 = hit["normal"]
 	if normal.dot(Vector2.UP) < cos(floor_max_angle):
 		return false
+	if _lava_below(origin):
+		return false
 	var landing_y: float = (hit["position"] as Vector2).y
 	if landing_y <= global_position.y + half_size.y - 2.0:
 		return false
@@ -504,7 +509,7 @@ func _try_start_jump(direction: float, target_above: bool) -> bool:
 
 # Шаг назад от препятствия: только с разгона дуга прыжка перелетает стену.
 func _start_run_up(direction: float) -> bool:
-	if jump_run_up_distance <= 0.0:
+	if jump_run_up_distance <= 0.0 or _lava_ahead(-direction * jump_run_up_distance):
 		return false
 	var origin: Vector2 = global_position + Vector2(0.0, 2.0)
 	var query := PhysicsRayQueryParameters2D.create(
@@ -614,7 +619,11 @@ func _start_actor_escape(actor: CharacterBody2D) -> void:
 
 
 func _process_actor_escape(delta: float) -> void:
+	if _lava_ahead(_escape_direction * maxf(speed, 60.0) * delta):
+		_escape_direction *= -1.0
 	velocity.x = _escape_direction * maxf(speed, 60.0)
+	if _lava_ahead(velocity.x * delta):
+		velocity.x = 0.0
 	anim.flip_h = _escape_direction < 0.0
 	move_and_slide()
 	if not alive or is_hurt:
@@ -692,10 +701,6 @@ func _play_ground_animation() -> void:
 	anim.play("Run" if not is_zero_approx(velocity.x) else "Idle")
 
 
-func _body_half_size() -> Vector2:
-	return body_collision.shape.get_rect().size * body_collision.global_scale.abs() * 0.5
-
-
 func _body_transform_at(point: Vector2) -> Transform2D:
 	var result: Transform2D = body_collision.global_transform
 	result.origin += point - global_position
@@ -756,6 +761,8 @@ func _landing_is_free(point: Vector2, surface: Vector2, half_width: float, exclu
 	# Проверяем опору с обеих сторон капсулы, чтобы не выбирать край площадки.
 	for side in [-1.0, 1.0]:
 		var from: Vector2 = Vector2(point.x + side * half_width * 0.8, surface.y - 2.0)
+		if _lava_below(from):
+			return false
 		var ray := PhysicsRayQueryParameters2D.create(from, from + Vector2.DOWN * 6.0, collision_mask, excluded)
 		var hit: Dictionary = space.intersect_ray(ray)
 		if hit.is_empty() or Vector2(hit["normal"]).dot(Vector2.UP) < cos(floor_max_angle):
@@ -792,16 +799,6 @@ func _is_player_body(body: Node2D) -> bool:
 
 func _has_live_player() -> bool:
 	return is_instance_valid(_player) and int(_player.get("health")) > 0
-
-
-func _world_query_exclusions() -> Array[RID]:
-	var excluded: Array[RID] = [get_rid()]
-	for enemy in get_tree().get_nodes_in_group("enemies"):
-		if enemy is CollisionObject2D:
-			excluded.append(enemy.get_rid())
-	if _player is CollisionObject2D and is_instance_valid(_player):
-		excluded.append(_player.get_rid())
-	return excluded
 
 
 func _has_clear_path_to_player() -> bool:

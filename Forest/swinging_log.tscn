@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Forest/swinging_log.gd" id="1_swing"]
+[ext_resource type="Script" path="res://Forest/trap_contact.gd" id="2_contact"]
+[ext_resource type="Texture2D" path="res://Tiles/Sengoku_Pixel_Pack/terrain/tr_sengoku_set_wood_platform_top_M.png" id="3_wood"]
+[ext_resource type="Texture2D" path="res://Tiles/Sengoku_Pixel_Pack/weapons/wp_sengoku_evo_kanabo_00.png" id="4_log"]
+
+[sub_resource type="AtlasTexture" id="BoundTimber"]
+atlas = ExtResource("4_log")
+region = Rect2(49, 12, 82, 41)
+
+[node name="SwingingLog" type="Node2D"]
+script = ExtResource("1_swing")
+
+[node name="Frame" type="Node2D" parent="."]
+z_index = -1
+
+[node name="StandingTimber" type="Polygon2D" parent="Frame"]
+color = Color(0.82, 0.79, 0.77, 1)
+texture_repeat = 2
+texture = ExtResource("3_wood")
+polygon = PackedVector2Array(-42, 0, -49, -106, -41, -108, -34, 0)
+uv = PackedVector2Array(0, 3, 108, 3, 108, 11, 0, 11)
+
+[node name="KneeBrace" type="Polygon2D" parent="Frame"]
+color = Color(0.77, 0.72, 0.67, 1)
+texture_repeat = 2
+texture = ExtResource("3_wood")
+polygon = PackedVector2Array(-46, -72, -20, -102, -15, -100, -42, -70)
+uv = PackedVector2Array(0, 2, 40, 2, 40, 7, 0, 7)
+
+[node name="Crossbeam" type="Polygon2D" parent="Frame"]
+texture_repeat = 2
+texture = ExtResource("3_wood")
+polygon = PackedVector2Array(-53, -108, 7, -108, 9, -105, 7, -100, -52, -100)
+uv = PackedVector2Array(0, 2, 60, 2, 62, 5, 60, 10, 1, 10)
+
+[node name="Bracket" type="Polygon2D" parent="Frame"]
+color = Color(0.21, 0.18, 0.18, 1)
+polygon = PackedVector2Array(-7, -109, 4, -109, 5, -99, 2, -96, -3, -96, -6, -99)
+
+[node name="Binding" type="Line2D" parent="Frame"]
+points = PackedVector2Array(-48, -104, -40, -99, -46, -108, -39, -103)
+width = 2.0
+default_color = Color(0.66, 0.47, 0.32, 1)
+
+[node name="WarningFlag" type="Polygon2D" parent="Frame"]
+color = Color(0.69, 0.26, 0.18, 1)
+polygon = PackedVector2Array(-47, -73, -40, -75, -33, -66, -30, -58, -35, -61, -36, -58, -39, -67, -42, -71, -47, -69)
+
+[node name="Pivot" type="Node2D" parent="."]
+position = Vector2(0, -100)
+
+[node name="RopeShadow" type="Line2D" parent="Pivot"]
+points = PackedVector2Array(0, 0, 0, 65)
+width = 3.0
+default_color = Color(0.21, 0.16, 0.15, 1)
+
+[node name="RopeLight" type="Line2D" parent="Pivot"]
+points = PackedVector2Array(-0.5, 0, -0.5, 65)
+width = 1.0
+default_color = Color(0.71, 0.55, 0.34, 1)
+
+[node name="SlingShadow" type="Line2D" parent="Pivot"]
+points = PackedVector2Array(-15, 80, 0, 62, 15, 80)
+width = 3.0
+default_color = Color(0.22, 0.16, 0.14, 1)
+
+[node name="Sling" type="Line2D" parent="Pivot"]
+points = PackedVector2Array(-15, 80, 0, 62, 15, 80)
+width = 1.0
+default_color = Color(0.73, 0.56, 0.35, 1)
+
+[node name="Head" type="Area2D" parent="Pivot"]
+position = Vector2(0, 81)
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+script = ExtResource("2_contact")
+damage = 32
+
+[node name="StrikingFace" type="CollisionPolygon2D" parent="Pivot/Head"]
+polygon = PackedVector2Array(-21, -5, -16, -9, 15, -9, 21, -5, 20, 6, 12, 11, -7, 12, -20, 5)
+
+[node name="IronTeeth" type="Polygon2D" parent="Pivot/Head"]
+color = Color(0.35, 0.37, 0.38, 1)
+polygon = PackedVector2Array(-21, -1, -24, -4, -18, -5, -16, -10, -13, -7, 10, -7, 14, -11, 17, -5, 23, -6, 20, -1, 20, 4, 23, 8, 16, 6, 12, 14, 9, 6, -3, 6, -7, 14, -10, 6, -20, 6)
+
+[node name="Timber" type="Sprite2D" parent="Pivot/Head"]
+position = Vector2(0, 1)
+scale = Vector2(0.50, 0.53)
+texture = SubResource("BoundTimber")
+
+[node name="WestTooth" type="Polygon2D" parent="Pivot/Head"]
+color = Color(0.8, 0.79, 0.7, 1)
+polygon = PackedVector2Array(-8, 5, -5, 5, -7, 12)
+
+[node name="EastTooth" type="Polygon2D" parent="Pivot/Head"]
+color = Color(0.8, 0.79, 0.7, 1)
+polygon = PackedVector2Array(11, 5, 14, 5, 12, 12)

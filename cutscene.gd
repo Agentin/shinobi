@@ -11,6 +11,7 @@ var current_slide := 0
 var slide_timer := 0.0
 
 func _ready() -> void:
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	skip_button.pressed.connect(_on_skip)
 	_load_slides()
 	if slides.is_empty():

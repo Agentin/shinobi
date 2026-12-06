@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Hazards/lava_pool.gd" id="1_pool"]
+[ext_resource type="Shader" path="res://Hazards/lava_surface.gdshader" id="2_flow"]
+
+[sub_resource type="ShaderMaterial" id="Flow"]
+shader = ExtResource("2_flow")
+
+[sub_resource type="RectangleShape2D" id="PoolShape"]
+size = Vector2(576, 21)
+
+[node name="LavaPool" type="Area2D"]
+collision_layer = 8
+collision_mask = 1
+script = ExtResource("1_pool")
+
+[node name="MoltenSurface" type="ColorRect" parent="."]
+z_index = 1
+material = SubResource("Flow")
+offset_top = -24.0
+offset_right = 576.0
+offset_bottom = 21.0
+mouse_filter = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(288, 10.5)
+shape = SubResource("PoolShape")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
