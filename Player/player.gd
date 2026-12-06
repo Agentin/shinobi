@@ -147,7 +147,6 @@ func _physics_process(delta: float) -> void:
 				hit_bodies.clear()
 				anim.stop()
 				anim.play("SimpleAttack")
-				Sfx.play("swing")
 
 	# Во время атаки можно бежать — спрайт поворачивается по направлению движения.
 	if is_attacking and direction != 0:
@@ -158,14 +157,19 @@ func _physics_process(delta: float) -> void:
 	if is_throwing:
 		velocity.x = 0
 	else:
-		if Input.is_action_just_pressed("ui_accept") and is_on_floor() and not _enemy_platform_active:
-			velocity.y = JUMP_VELOCITY
-			Sfx.play("jump")
+		if Input.is_action_just_pressed("ui_accept"):
+			if is_on_floor() and not _enemy_platform_active:
+				velocity.y = JUMP_VELOCITY
+			else:
+				# Второе нажатие прыжка в воздухе у стены — отскок от неё.
+				_start_wall_bounce()
 
-		if direction != 0:
-			velocity.x = direction * SPEED
-		else:
-			velocity.x = move_toward(velocity.x, 0, SPEED)
+		# Импульс отскока не перебиваем вводом, пока gg не отлетит от стены.
+		if _wall_bounce_lock_remaining <= 0.0:
+			if direction != 0:
+				velocity.x = direction * SPEED
+			else:
+				velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	_move_and_slide_from_enemies()
 
@@ -194,17 +198,14 @@ func _physics_process(delta: float) -> void:
 		return
 
 	if not is_on_floor() or velocity.y < 0.0:
-		Sfx.stop_run()
 		if velocity.y < 0:
 			anim.play("Jump")
 		else:
 			anim.play("Fall")
 	elif velocity.x != 0:
 		anim.play("Run")
-		Sfx.start_run()
 	else:
 		anim.play("Idle")
-		Sfx.stop_run()
 
 
 # Отскок от стены по второму нажатию прыжка: в воздухе у стены gg отталкивается
@@ -512,7 +513,6 @@ func _release_kunai() -> void:
 	if is_dead or is_hurt or kunai_released:
 		return
 	kunai_released = true
-	Sfx.play("throw")
 
 	var kunai = KUNAI_SCENE.instantiate()
 	kunai.direction = throw_direction
@@ -589,7 +589,6 @@ func _on_animation_finished() -> void:
 
 func _start_teleport_combo() -> void:
 	is_teleport_combo = true
-	Sfx.play("teleport")
 	is_throwing = false
 	_set_aiming(false)
 	teleport_animation_finished = false
@@ -714,8 +713,8 @@ func _play_damage_reaction(amount: int, reaction: StringName) -> bool:
 	_cancel_actions()
 	is_hurt = true
 	anim.stop()
-	anim.play("Damage")
-	Sfx.play("hurt")
+	anim.play(reaction)
+	return true
 
 
 func death() -> void:
@@ -731,7 +730,7 @@ func death() -> void:
 
 
 func _cancel_actions() -> void:
-	Sfx.stop_run()
+	_knockback.stop()
 	is_attacking = false
 	_set_aiming(false)
 	is_throwing = false
