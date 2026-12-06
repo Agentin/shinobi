@@ -1,0 +1,33 @@
+# Test Execution Report — Shinobi
+
+**Scope:** см. 01-test-plan.md
+**Сессии:** см. 02-test-sessions/test1
+
+## Сводка по сессиям
+
+| Сессия | Зона | Статус | Найдено |
+|---|---|---|---|
+| Test 01 | Player Vitality | ❌ Failed | BUG-01 (Critical) |
+| Test 02 | Pause Menu | ⚠️ Passed with comments | BUG-02 |
+| Test 03 | UX / Visuals | ⚠️ Passed with comments | UX-01, UX-02 |
+
+## Дефекты
+
+| ID | Тип | Severity | Статус |
+|---|---|---|---|
+| BUG-01 | Bug (functional) | Critical | Open |
+| BUG-02 | Bug (UX/interface) | Medium | Open — требует подтверждения |
+| UX-01 | UX enhancement | Medium | Open |
+| UX-02 | UX/level enhancement | Low | Open |
+
+Полные описания — в [03-bug-reports.md](./03-bug-reports.md).
+
+## Вывод
+- **Критический блокер:** BUG-01 (бессмертие игрока) — ломает death-сценарий и весь баланс. Рекомендую `Request changes` при попытке релиза.
+- **UX-замечания** (BUG-02, UX-01, UX-02) — не блокеры, но существенно влияют на первый опыт игрока. Рекомендую включить в бэклог следующих итераций.
+
+## Рекомендации
+1. Починить death-логику (BUG-01) — приоритет №1.
+2. Уточнить у гейм-дизайнера, намеренно ли отсутствует выход из паузы (BUG-02).
+3. Добавить экран с раскладкой клавиш (UX-01) — низкая стоимость, высокий эффект.
+4. Добавить награду за подъём сюрикеном (UX-02) — приятная пасхалка, повышает вовлечённость.
