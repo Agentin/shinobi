@@ -1,35 +1,66 @@
 extends CanvasLayer
 
-# Меню паузы. Esc — пауза/снятие. Кнопки рендерятся поверх уровня (layer = 10).
-# Узел должен иметь process_mode = ALWAYS (3), чтобы работать на паузе.
+# Меню паузы — автозагрузка. Esc открывает/закрывает на любой сцене.
+# UI создаётся в коде, чтобы не зависеть от загрузки сцены.
 
 const TEX_NORMAL := preload("res://Tiles/Sengoku_Pixel_Pack/ui/ui_sengoku_button_01_vermilion_a_normal.png")
 const TEX_HOVER := preload("res://Tiles/Sengoku_Pixel_Pack/ui/ui_sengoku_button_01_vermilion_a_hover.png")
 const TEX_PRESSED := preload("res://Tiles/Sengoku_Pixel_Pack/ui/ui_sengoku_button_01_vermilion_a_pressed.png")
 
-@onready var root: Control = $Root
-@onready var resume_btn: Button = $Root/VBox/Resume
-@onready var restart_btn: Button = $Root/VBox/Restart
-@onready var mainmenu_btn: Button = $Root/VBox/MainMenu
-@onready var quit_btn: Button = $Root/VBox/Quit
+var root: Control
+var resume_btn: Button
+var restart_btn: Button
+var mainmenu_btn: Button
+var quit_btn: Button
 
 func _ready() -> void:
-	_setup_buttons()
-	resume_btn.pressed.connect(_on_resume)
-	restart_btn.pressed.connect(_on_restart)
-	mainmenu_btn.pressed.connect(_on_main_menu)
-	quit_btn.pressed.connect(_on_quit)
+	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_build_ui()
 	root.visible = false
-	_hide_cursor()
+	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 
-func _setup_buttons() -> void:
-	var normal := _make_box(TEX_NORMAL)
-	var hover := _make_box(TEX_HOVER)
-	var pressed := _make_box(TEX_PRESSED)
-	_style_button(resume_btn, normal, hover, pressed)
-	_style_button(restart_btn, normal, hover, pressed)
-	_style_button(mainmenu_btn, normal, hover, pressed)
-	_style_button(quit_btn, normal, hover, pressed)
+func _build_ui() -> void:
+	root = Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(root)
+
+	var dim := ColorRect.new()
+	dim.color = Color(0.05, 0.05, 0.08, 1.0)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.add_child(dim)
+
+	var vbox := VBoxContainer.new()
+	vbox.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	vbox.offset_left = -172.5
+	vbox.offset_top = -135.0
+	vbox.offset_right = 172.5
+	vbox.offset_bottom = 135.0
+	vbox.add_theme_constant_override("separation", 16)
+	root.add_child(vbox)
+
+	resume_btn = _make_button("Продолжить", _on_resume)
+	restart_btn = _make_button("Заново", _on_restart)
+	mainmenu_btn = _make_button("В главное меню", _on_main_menu)
+	quit_btn = _make_button("Выход", _on_quit)
+
+	vbox.add_child(resume_btn)
+	vbox.add_child(restart_btn)
+	vbox.add_child(mainmenu_btn)
+	vbox.add_child(quit_btn)
+
+func _make_button(text: String, callback: Callable) -> Button:
+	var btn := Button.new()
+	btn.text = text
+	btn.add_theme_font_size_override("font_size", 32)
+	btn.add_theme_stylebox_override("normal", _make_box(TEX_NORMAL))
+	btn.add_theme_stylebox_override("hover", _make_box(TEX_HOVER))
+	btn.add_theme_stylebox_override("pressed", _make_box(TEX_PRESSED))
+	btn.add_theme_color_override("font_color", Color("#fff2d0"))
+	btn.add_theme_color_override("font_hover_color", Color("#ffffff"))
+	btn.add_theme_color_override("font_pressed_color", Color("#e0c890"))
+	btn.pressed.connect(callback)
+	return btn
 
 func _make_box(tex: Texture2D) -> StyleBoxTexture:
 	var box := StyleBoxTexture.new()
@@ -40,15 +71,6 @@ func _make_box(tex: Texture2D) -> StyleBoxTexture:
 	box.texture_margin_bottom = 14.0
 	return box
 
-func _style_button(b: Button, normal: StyleBoxTexture, hover: StyleBoxTexture, pressed: StyleBoxTexture) -> void:
-	b.add_theme_stylebox_override("normal", normal)
-	b.add_theme_stylebox_override("hover", hover)
-	b.add_theme_stylebox_override("pressed", pressed)
-	b.add_theme_color_override("font_color", Color("#fff2d0"))
-	b.add_theme_color_override("font_hover_color", Color("#ffffff"))
-	b.add_theme_color_override("font_pressed_color", Color("#e0c890"))
-	b.add_theme_font_size_override("font_size", 32)
-
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_ESCAPE:
 		_toggle_pause()
@@ -58,22 +80,15 @@ func _toggle_pause() -> void:
 	var new_paused := not get_tree().paused
 	get_tree().paused = new_paused
 	root.visible = new_paused
-	# На паузе нужен курсор, чтобы нажимать кнопки; в бою он мешает.
 	if new_paused:
-		_show_cursor()
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	else:
-		_hide_cursor()
-
-func _hide_cursor() -> void:
-	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
-
-func _show_cursor() -> void:
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 
 func _on_resume() -> void:
 	get_tree().paused = false
 	root.visible = false
-	_hide_cursor()
+	Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
 
 func _on_restart() -> void:
 	get_tree().paused = false
