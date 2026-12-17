@@ -1,2 +1,9 @@
 # Normalize EOL for all files that Git considers text files.
 * text=auto eol=lf
+
+# Binary files — do not normalize or diff
+*.exe binary
+*.pck binary
+*.dll binary
+*.so binary
+*.dylib binary
