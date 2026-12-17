@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://bbt38vq1uecth"]
+
+[ext_resource type="Script" path="res://Weapons/bolas.gd" id="1_bolas"]
+[ext_resource type="Texture2D" uid="uid://berkb5qclcpuv" path="res://Effects/bolas_wrap.png" id="2_wrap"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bolas"]
+radius = 5.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cord"]
+atlas = ExtResource("2_wrap")
+region = Rect2(164, 27, 16, 7)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stone"]
+atlas = ExtResource("2_wrap")
+region = Rect2(62, 52, 9, 9)
+
+[node name="Bolas" type="ShapeCast2D"]
+z_index = 2
+enabled = false
+shape = SubResource("CircleShape2D_bolas")
+script = ExtResource("1_bolas")
+
+[node name="Spin" type="Node2D" parent="."]
+texture_filter = 1
+scale = Vector2(0.5, 0.5)
+
+[node name="LeftCord" type="Sprite2D" parent="Spin"]
+position = Vector2(-8, -2.5)
+texture = SubResource("AtlasTexture_cord")
+flip_h = true
+
+[node name="RightCord" type="Sprite2D" parent="Spin"]
+position = Vector2(8, -2.5)
+texture = SubResource("AtlasTexture_cord")
+
+[node name="LeftStone" type="Sprite2D" parent="Spin"]
+position = Vector2(-19.5, 2.5)
+texture = SubResource("AtlasTexture_stone")
+flip_h = true
+
+[node name="RightStone" type="Sprite2D" parent="Spin"]
+position = Vector2(19.5, 2.5)
+texture = SubResource("AtlasTexture_stone")

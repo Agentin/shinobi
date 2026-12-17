@@ -3,8 +3,9 @@ extends ShapeCast2D
 @export var speed: float = 260.0
 @export var max_distance: float = 180.0
 @export var damage: int = 20
+@export var blockable := true
 
-@onready var flame: Sprite2D = $Flame
+@onready var flame: Node2D = $Flame
 @onready var explosion: AnimatedSprite2D = $Explosion
 
 var direction: Vector2 = Vector2.RIGHT
@@ -29,6 +30,10 @@ func _ready() -> void:
 	direction = Vector2.RIGHT if direction.is_zero_approx() else direction.normalized()
 	flame.rotation = direction.angle() - PI * 0.5
 	explosion.animation_finished.connect(queue_free)
+
+
+func is_in_flight() -> bool:
+	return is_physics_processing() and not is_queued_for_deletion()
 
 
 func _physics_process(delta: float) -> void:
@@ -68,6 +73,6 @@ func _hit() -> void:
 	explosion.play("Explode")
 	if hit_player:
 		if player.has_method("take_knockback_damage"):
-			player.call("take_knockback_damage", damage, direction.x)
+			player.call("take_knockback_damage", damage, direction.x, blockable)
 		else:
 			player.call("take_damage", damage)

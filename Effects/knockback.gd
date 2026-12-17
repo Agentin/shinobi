@@ -9,13 +9,18 @@ var _direction: float = 0.0
 
 
 func start(body: CharacterBody2D, sprite: AnimatedSprite2D, direction_x: float, standing_height_pixels: float) -> void:
-	_direction = signf(direction_x)
+	var direction := signf(direction_x)
 	if is_zero_approx(direction_x):
-		_direction = 1.0 if sprite.flip_h else -1.0
-	sprite.flip_h = _direction > 0.0
-	_remaining_distance = BODY_LENGTHS * standing_height_pixels * absf(sprite.global_scale.y)
-	_speed = _remaining_distance / TRAVEL_TIME
+		direction = 1.0 if sprite.flip_h else -1.0
+	sprite.flip_h = direction > 0.0
+	start_horizontal(direction * BODY_LENGTHS * standing_height_pixels * absf(sprite.global_scale.y), TRAVEL_TIME)
 	body.velocity.y = -body.get_gravity().y * TRAVEL_TIME * 0.5
+
+
+func start_horizontal(distance_x: float, duration: float = 0.12) -> void:
+	_direction = signf(distance_x)
+	_remaining_distance = absf(distance_x)
+	_speed = _remaining_distance / maxf(duration, 0.001)
 
 
 func apply_velocity(body: CharacterBody2D, delta: float) -> void:

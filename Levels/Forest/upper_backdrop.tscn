@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://i7r5ls1haxof"]
+
+[ext_resource type="Script" path="res://Levels/Forest/upper_backdrop.gd" id="1_panorama"]
+
+[node name="UpperBackdrop" type="CanvasLayer"]
+layer = -1
+
+[node name="Panorama" type="Node2D" parent="."]
+texture_filter = 1
+script = ExtResource("1_panorama")

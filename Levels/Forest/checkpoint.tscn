@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://cqhepf5rniul2"]
+
+[ext_resource type="Script" path="res://Levels/Forest/checkpoint.gd" id="Checkpoint"]
+[ext_resource type="Texture2D" path="res://Levels/Forest/checkpoint.png" id="Kunai"]
+
+[sub_resource type="RectangleShape2D" id="Crossing"]
+size = Vector2(20, 120)
+
+[node name="Checkpoint" type="Area2D"]
+z_index = -1
+collision_layer = 0
+monitorable = false
+script = ExtResource("Checkpoint")
+
+[node name="Kunai" type="Sprite2D" parent="."]
+texture_filter = 4
+rotation = 1.5707964
+scale = Vector2(0.11901596, 0.11901596)
+texture = ExtResource("Kunai")
+offset = Vector2(-164.5, 0)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -60)
+shape = SubResource("Crossing")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

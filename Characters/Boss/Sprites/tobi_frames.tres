@@ -1,0 +1,402 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://bwmhwdaglbw56"]
+
+[ext_resource type="Texture2D" uid="uid://b2scduyd51t0f" path="res://Characters/Boss/Sprites/ATTACK_COMBO_AIR_TOBI.png" id="AirCombo"]
+[ext_resource type="Texture2D" uid="uid://r2whp43jh4v0" path="res://Characters/Boss/Sprites/ATTACK_COMBO_TOBI.png" id="Combo"]
+[ext_resource type="Texture2D" uid="uid://d1e640dmalb44" path="res://Characters/Boss/Sprites/DAMAGE_TOBI.png" id="Damage"]
+[ext_resource type="Texture2D" uid="uid://bgg8wjx8087ee" path="res://Characters/Boss/Sprites/DAMAGE2_TOBI.png" id="Death"]
+[ext_resource type="Texture2D" uid="uid://bbl7ywukg7k2j" path="res://Characters/Boss/Sprites/JUMP_TOBI.png" id="Jump"]
+[ext_resource type="Texture2D" uid="uid://jqdgslwt166f" path="res://Characters/Boss/Sprites/RUN_TOBI.png" id="Run"]
+[ext_resource type="Texture2D" uid="uid://bnj0pmjwjlho1" path="res://Characters/Boss/Sprites/STANCE_TOBI.png" id="Stance"]
+[ext_resource type="Texture2D" uid="uid://cxder62rd7wme" path="res://Characters/Boss/Sprites/WALK_TOBI.png" id="Walk"]
+
+[sub_resource type="AtlasTexture" id="AirCombo1"]
+atlas = ExtResource("AirCombo")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AirCombo2"]
+atlas = ExtResource("AirCombo")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AirCombo3"]
+atlas = ExtResource("AirCombo")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AirCombo4"]
+atlas = ExtResource("AirCombo")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AirCombo5"]
+atlas = ExtResource("AirCombo")
+region = Rect2(384, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AirCombo6"]
+atlas = ExtResource("AirCombo")
+region = Rect2(480, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AirCombo7"]
+atlas = ExtResource("AirCombo")
+region = Rect2(576, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AirCombo8"]
+atlas = ExtResource("AirCombo")
+region = Rect2(672, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AirCombo9"]
+atlas = ExtResource("AirCombo")
+region = Rect2(768, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AirCombo10"]
+atlas = ExtResource("AirCombo")
+region = Rect2(864, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="AirCombo11"]
+atlas = ExtResource("AirCombo")
+region = Rect2(960, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo1"]
+atlas = ExtResource("Combo")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo2"]
+atlas = ExtResource("Combo")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo3"]
+atlas = ExtResource("Combo")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo4"]
+atlas = ExtResource("Combo")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo5"]
+atlas = ExtResource("Combo")
+region = Rect2(384, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo6"]
+atlas = ExtResource("Combo")
+region = Rect2(480, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo7"]
+atlas = ExtResource("Combo")
+region = Rect2(576, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo8"]
+atlas = ExtResource("Combo")
+region = Rect2(672, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo9"]
+atlas = ExtResource("Combo")
+region = Rect2(768, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo10"]
+atlas = ExtResource("Combo")
+region = Rect2(864, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo11"]
+atlas = ExtResource("Combo")
+region = Rect2(960, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo12"]
+atlas = ExtResource("Combo")
+region = Rect2(1056, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo13"]
+atlas = ExtResource("Combo")
+region = Rect2(1152, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo14"]
+atlas = ExtResource("Combo")
+region = Rect2(1248, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Combo15"]
+atlas = ExtResource("Combo")
+region = Rect2(1344, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Damage1"]
+atlas = ExtResource("Damage")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Damage2"]
+atlas = ExtResource("Damage")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Death1"]
+atlas = ExtResource("Death")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Death2"]
+atlas = ExtResource("Death")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Death3"]
+atlas = ExtResource("Death")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Death4"]
+atlas = ExtResource("Death")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Idle1"]
+atlas = ExtResource("Stance")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Idle2"]
+atlas = ExtResource("Stance")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Jump1"]
+atlas = ExtResource("Jump")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Jump2"]
+atlas = ExtResource("Jump")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Jump3"]
+atlas = ExtResource("Jump")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Jump4"]
+atlas = ExtResource("Jump")
+region = Rect2(288, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Jump5"]
+atlas = ExtResource("Jump")
+region = Rect2(384, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Run1"]
+atlas = ExtResource("Run")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Run2"]
+atlas = ExtResource("Run")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Run3"]
+atlas = ExtResource("Run")
+region = Rect2(192, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Walk1"]
+atlas = ExtResource("Walk")
+region = Rect2(0, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Walk2"]
+atlas = ExtResource("Walk")
+region = Rect2(96, 0, 96, 96)
+
+[sub_resource type="AtlasTexture" id="Walk3"]
+atlas = ExtResource("Walk")
+region = Rect2(192, 0, 96, 96)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 15.0,
+"texture": SubResource("Combo6")
+}, {
+"duration": 1.4,
+"texture": SubResource("Combo7")
+}, {
+"duration": 1.2,
+"texture": SubResource("Combo8")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo9")
+}],
+"loop": 0,
+"name": &"AmaterasuPrison",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 2.6,
+"texture": SubResource("Combo1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo5")
+}, {
+"duration": 1.5,
+"texture": SubResource("Combo6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo7")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo8")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo9")
+}, {
+"duration": 1.25,
+"texture": SubResource("Combo10")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo11")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo12")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo13")
+}, {
+"duration": 1.0,
+"texture": SubResource("Combo14")
+}, {
+"duration": 1.6,
+"texture": SubResource("Combo15")
+}],
+"loop": 0,
+"name": &"AttackCombo",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.6,
+"texture": SubResource("AirCombo1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AirCombo2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AirCombo3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AirCombo4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AirCombo5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AirCombo6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AirCombo7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AirCombo8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AirCombo9")
+}, {
+"duration": 1.0,
+"texture": SubResource("AirCombo10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AirCombo11")
+}],
+"loop": 0,
+"name": &"AttackComboAir",
+"speed": 15.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Damage1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Damage2")
+}],
+"loop": 0,
+"name": &"Damage",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 0.5,
+"texture": SubResource("Death1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Death3")
+}, {
+"duration": 1.5,
+"texture": SubResource("Death4")
+}],
+"loop": 0,
+"name": &"Death",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Idle1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Idle2")
+}],
+"loop": 1,
+"name": &"Idle",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Jump1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Jump2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Jump3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Jump4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Jump5")
+}],
+"loop": 0,
+"name": &"Jump",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Run1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Run2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Run3")
+}],
+"loop": 1,
+"name": &"Run",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 20.0,
+"texture": SubResource("Combo12")
+}, {
+"duration": 0.6,
+"texture": SubResource("Combo13")
+}, {
+"duration": 1.2,
+"texture": SubResource("Combo14")
+}, {
+"duration": 2.4,
+"texture": SubResource("Combo15")
+}],
+"loop": 0,
+"name": &"StrongAttack",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Walk1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Walk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Walk3")
+}],
+"loop": 1,
+"name": &"Walk",
+"speed": 5.0
+}]

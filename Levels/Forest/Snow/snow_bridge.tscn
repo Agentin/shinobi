@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://cofigblc0std2"]
+
+[ext_resource type="Script" path="res://Levels/Forest/Snow/snow_bridge.gd" id="Bridge"]
+[ext_resource type="Script" path="res://Levels/Forest/Snow/snow_bridge_art.gd" id="Deck"]
+[ext_resource type="Script" path="res://Levels/Forest/Snow/snow_squall.gd" id="Snow"]
+[ext_resource type="AudioStream" path="res://Audio/Sounds/snowstorm.ogg" id="Wind"]
+[ext_resource type="Texture2D" path="res://Assets/Sengoku/backgrounds/bg_sengoku_far_04_01.png" id="Falls"]
+[ext_resource type="Shader" path="res://Levels/Forest/Snow/frozen_falls.gdshader" id="BlueIce"]
+
+[sub_resource type="ShaderMaterial" id="Moonlight"]
+shader = ExtResource("BlueIce")
+
+[sub_resource type="RectangleShape2D" id="WeatherRange"]
+size = Vector2(960, 540)
+
+[node name="SnowBridge" type="StaticBody2D"]
+process_physics_priority = -5
+script = ExtResource("Bridge")
+
+[node name="FrozenFalls" type="Sprite2D" parent="."]
+z_index = -5
+material = SubResource("Moonlight")
+position = Vector2(-7, 57)
+scale = Vector2(0.84, 0.82)
+texture = ExtResource("Falls")
+
+[node name="Deck" type="Node2D" parent="."]
+z_index = -1
+script = ExtResource("Deck")
+
+[node name="Blizzard" type="Node2D" parent="."]
+z_index = 2
+script = ExtResource("Snow")
+
+[node name="Wind" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("Wind")
+volume_db = -25.0
+max_distance = 470.0
+
+[node name="Approach" type="Area2D" parent="."]
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Approach"]
+shape = SubResource("WeatherRange")
+
+[connection signal="body_entered" from="Approach" to="." method="_on_approach"]
+[connection signal="body_exited" from="Approach" to="." method="_on_leave"]

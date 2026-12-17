@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://b25rr7hfk7kb3" path="res://Story/Prologue/prologue.gd" id="Prologue"]
+[ext_resource type="Shader" uid="uid://bumd1yantvena" path="res://Story/Prologue/page.gdshader" id="Page"]
+[ext_resource type="Texture2D" uid="uid://don574kgclvgk" path="res://Story/Prologue/konoha.png" id="Comic"]
+[ext_resource type="AudioStream" uid="uid://cofdabo2se248" path="res://Story/Prologue/Audio/night_forest.ogg" id="Forest"]
+[ext_resource type="AudioStream" uid="uid://bptccuucdwfbs" path="res://Story/Prologue/Audio/roar.ogg" id="Roar"]
+[ext_resource type="AudioStream" uid="uid://cuv66qh2b6khb" path="res://Story/Prologue/Audio/village_collapse.ogg" id="Collapse"]
+
+[sub_resource type="ShaderMaterial" id="PageMaterial"]
+resource_local_to_scene = true
+shader = ExtResource("Page")
+
+[node name="Prologue" type="TextureRect"]
+process_mode = 1
+texture_filter = 4
+material = SubResource("PageMaterial")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("Comic")
+expand_mode = 1
+script = ExtResource("Prologue")
+
+[node name="NightForest" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Forest")
+volume_db = -16.0
+
+[node name="Roar" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Roar")
+volume_db = -14.0
+
+[node name="VillageCollapse" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("Collapse")
+volume_db = -11.0

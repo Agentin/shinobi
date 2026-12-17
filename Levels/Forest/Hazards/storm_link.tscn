@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Levels/Forest/Hazards/cycling_trap.gd" id="1_cycle"]
+[ext_resource type="Texture2D" path="res://Assets/Sengoku/fx/jp_raikiri.png" id="2_storm"]
+
+[sub_resource type="RectangleShape2D" id="ArcShape"]
+size = Vector2(88, 18)
+
+[node name="StormLink" type="Area2D"]
+z_index = 1
+collision_layer = 0
+monitorable = false
+script = ExtResource("1_cycle")
+kind = 2
+damage = 16
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -15)
+shape = SubResource("ArcShape")
+
+[node name="Effect" type="Sprite2D" parent="."]
+position = Vector2(0, -16)
+rotation = -1.5707964
+scale = Vector2(0.165, 0.35)
+self_modulate = Color(0.95, 0.73, 1, 1)
+texture = ExtResource("2_storm")
+region_enabled = true
+region_rect = Rect2(312, 2, 144, 250)

@@ -1,0 +1,229 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Levels/Forest/waterfall.gd" id="Cascade"]
+[ext_resource type="Script" path="res://Levels/Forest/pass_platform.gd" id="PassPlatform"]
+[ext_resource type="Texture2D" path="res://Assets/Sengoku/terrain/tilesets/tr_sengoku_set_wood_tileset.png" id="wood"]
+
+[sub_resource type="RectangleShape2D" id="Deck96"]
+size = Vector2(96, 10)
+
+[sub_resource type="RectangleShape2D" id="Deck120"]
+size = Vector2(120, 10)
+
+[sub_resource type="RectangleShape2D" id="Deck144"]
+size = Vector2(144, 10)
+
+[node name="CascadePass" type="Node2D"]
+
+[node name="Waterfall" type="Node2D" parent="."]
+z_index = -2
+position = Vector2(0, -800)
+script = ExtResource("Cascade")
+
+[node name="Step1" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(124, 380)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step1"]
+position = Vector2(0, 5)
+shape = SubResource("Deck120")
+one_way_collision = true
+
+[node name="Step2" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(340, 320)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step2"]
+position = Vector2(0, 5)
+shape = SubResource("Deck120")
+one_way_collision = true
+
+[node name="Step3" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(568, 260)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step3"]
+position = Vector2(0, 5)
+shape = SubResource("Deck144")
+one_way_collision = true
+
+[node name="Step4" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(600, 132)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+jump_wall = 1
+
+[node name="Deck" type="CollisionShape2D" parent="Step4"]
+position = Vector2(0, 5)
+shape = SubResource("Deck144")
+one_way_collision = true
+
+[node name="Step5" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(436, 72)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step5"]
+position = Vector2(0, 5)
+shape = SubResource("Deck96")
+one_way_collision = true
+
+[node name="Step6" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(252, 12)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step6"]
+position = Vector2(0, 5)
+shape = SubResource("Deck120")
+one_way_collision = true
+
+[node name="Step7" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(92, -48)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step7"]
+position = Vector2(0, 5)
+shape = SubResource("Deck120")
+one_way_collision = true
+
+[node name="Step8" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(72, -176)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+jump_wall = -1
+
+[node name="Deck" type="CollisionShape2D" parent="Step8"]
+position = Vector2(0, 5)
+shape = SubResource("Deck144")
+one_way_collision = true
+
+[node name="Step9" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(314, -232)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step9"]
+position = Vector2(0, 5)
+shape = SubResource("Deck120")
+one_way_collision = true
+
+[node name="Step10" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(526, -296)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step10"]
+position = Vector2(0, 5)
+shape = SubResource("Deck96")
+one_way_collision = true
+
+[node name="Step11" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(600, -356)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step11"]
+position = Vector2(0, 5)
+shape = SubResource("Deck96")
+one_way_collision = true
+
+[node name="Step12" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(600, -484)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+jump_wall = 1
+
+[node name="Deck" type="CollisionShape2D" parent="Step12"]
+position = Vector2(0, 5)
+shape = SubResource("Deck144")
+one_way_collision = true
+
+[node name="Step13" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(332, -544)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step13"]
+position = Vector2(0, 5)
+shape = SubResource("Deck144")
+one_way_collision = true
+
+[node name="Step14" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(100, -604)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step14"]
+position = Vector2(0, 5)
+shape = SubResource("Deck120")
+one_way_collision = true
+
+[node name="Step15" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(72, -732)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+jump_wall = -1
+
+[node name="Deck" type="CollisionShape2D" parent="Step15"]
+position = Vector2(0, 5)
+shape = SubResource("Deck144")
+one_way_collision = true
+
+[node name="Step16" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(292, -761)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step16"]
+position = Vector2(0, 5)
+shape = SubResource("Deck120")
+one_way_collision = true
+
+[node name="Step17" type="StaticBody2D" parent="."]
+z_index = -1
+texture_filter = 1
+position = Vector2(502, -782)
+script = ExtResource("PassPlatform")
+material_sheet = ExtResource("wood")
+
+[node name="Deck" type="CollisionShape2D" parent="Step17"]
+position = Vector2(0, 5)
+shape = SubResource("Deck120")
+one_way_collision = true

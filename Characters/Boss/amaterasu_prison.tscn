@@ -1,0 +1,141 @@
+[gd_scene format=3 uid="uid://bfe1qv4owwqc7"]
+
+[ext_resource type="Script" uid="uid://cxpsd7c2nmvv8" path="res://Weapons/fireball.gd" id="Fireball"]
+[ext_resource type="Texture2D" uid="uid://clrsmdi23r6b4" path="res://Characters/Boss/Sprites/AMATERASU_PRISON.png" id="Prison"]
+
+[sub_resource type="CircleShape2D" id="HitShape"]
+radius = 7.0
+
+[sub_resource type="AtlasTexture" id="Flame1"]
+atlas = ExtResource("Prison")
+region = Rect2(0, 0, 64, 180)
+
+[sub_resource type="AtlasTexture" id="Flame2"]
+atlas = ExtResource("Prison")
+region = Rect2(64, 0, 64, 180)
+
+[sub_resource type="AtlasTexture" id="Flame3"]
+atlas = ExtResource("Prison")
+region = Rect2(128, 0, 64, 180)
+
+[sub_resource type="AtlasTexture" id="Launch1"]
+atlas = ExtResource("Prison")
+region = Rect2(192, 0, 64, 180)
+
+[sub_resource type="AtlasTexture" id="Launch2"]
+atlas = ExtResource("Prison")
+region = Rect2(256, 0, 64, 180)
+
+[sub_resource type="AtlasTexture" id="Launch3"]
+atlas = ExtResource("Prison")
+region = Rect2(320, 0, 64, 180)
+
+[sub_resource type="AtlasTexture" id="Burst1"]
+atlas = ExtResource("Prison")
+region = Rect2(0, 180, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Burst2"]
+atlas = ExtResource("Prison")
+region = Rect2(64, 180, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Burst3"]
+atlas = ExtResource("Prison")
+region = Rect2(128, 180, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Burst4"]
+atlas = ExtResource("Prison")
+region = Rect2(192, 180, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Burst5"]
+atlas = ExtResource("Prison")
+region = Rect2(256, 180, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Burst6"]
+atlas = ExtResource("Prison")
+region = Rect2(320, 180, 64, 64)
+
+[sub_resource type="AtlasTexture" id="Burst7"]
+atlas = ExtResource("Prison")
+region = Rect2(384, 180, 64, 64)
+
+[sub_resource type="SpriteFrames" id="PrisonFrames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Burst1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Burst2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Burst3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Burst4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Burst5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Burst6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Burst7")
+}],
+"loop": 0,
+"name": &"Explode",
+"speed": 21.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Flame1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame3")
+}],
+"loop": 1,
+"name": &"Fly",
+"speed": 18.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Launch1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Launch2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Launch3")
+}],
+"loop": 0,
+"name": &"Launch",
+"speed": 18.0
+}]
+
+[node name="AmaterasuPrison" type="ShapeCast2D"]
+z_index = 2
+texture_filter = 1
+enabled = false
+shape = SubResource("HitShape")
+script = ExtResource("Fireball")
+max_distance = 360.0
+damage = 40
+blockable = false
+
+[node name="Flame" type="AnimatedSprite2D" parent="."]
+scale = Vector2(0.26, 0.26)
+sprite_frames = SubResource("PrisonFrames")
+animation = &"Launch"
+autoplay = "Launch"
+offset = Vector2(0, -58)
+
+[node name="Explosion" type="AnimatedSprite2D" parent="."]
+visible = false
+scale = Vector2(0.52, 0.52)
+sprite_frames = SubResource("PrisonFrames")
+animation = &"Explode"
+
+[connection signal="animation_finished" from="Flame" to="Flame" method="play" binds= [&"Fly"]]
