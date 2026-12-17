@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://cs4a4bsbtbshe" path="res://Levels/Arena/speech_bubble.gd" id="SpeechBubble"]
+
+[sub_resource type="SystemFont" id="ComicFont"]
+font_names = PackedStringArray("Comic Sans MS", "Trebuchet MS", "DejaVu Sans")
+font_italic = true
+font_weight = 700
+
+[node name="SpeechBubble" type="Control"]
+visible = false
+texture_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("SpeechBubble")
+lettering = SubResource("ComicFont")

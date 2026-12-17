@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dex0c672cpsv8"]
 
 [ext_resource type="Script" uid="uid://cxpsd7c2nmvv8" path="res://Weapons/fireball.gd" id="1_fireball"]
-[ext_resource type="Texture2D" uid="uid://bcqg0a2hyaq4v" path="res://Tiles/Sengoku_Pixel_Pack/fx/jp_onibi.png" id="2_flame"]
-[ext_resource type="Texture2D" uid="uid://cq1hc1gsymrme" path="res://Tiles/Sengoku_Pixel_Pack/fx/jp_horoku_blast.png" id="3_blast"]
+[ext_resource type="Texture2D" uid="uid://bcqg0a2hyaq4v" path="res://Assets/Sengoku/fx/jp_onibi.png" id="2_flame"]
+[ext_resource type="Texture2D" uid="uid://cq1hc1gsymrme" path="res://Assets/Sengoku/fx/jp_horoku_blast.png" id="3_blast"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_fireball"]
 radius = 6.0

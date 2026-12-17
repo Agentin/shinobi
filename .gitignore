@@ -3,3 +3,6 @@
 /android/
 .vscode
 .kilo
+/build/
+/shinobi.exe
+.DS_Store

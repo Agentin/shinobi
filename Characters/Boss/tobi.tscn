@@ -1,0 +1,81 @@
+[gd_scene format=3 uid="uid://b1nv8wuk5f3hx"]
+
+[ext_resource type="Script" uid="uid://bw2cerplslrbb" path="res://Characters/Boss/tobi.gd" id="Tobi"]
+[ext_resource type="SpriteFrames" uid="uid://bwmhwdaglbw56" path="res://Characters/Boss/Sprites/tobi_frames.tres" id="Frames"]
+
+[sub_resource type="Shader" id="Silhouette"]
+code = "shader_type canvas_item;
+
+uniform bool flash_white = false;
+
+void fragment() {
+	if (flash_white) {
+		COLOR.rgb = vec3(1.0);
+	}
+}
+"
+
+[sub_resource type="ShaderMaterial" id="TobiMaterial"]
+resource_local_to_scene = true
+shader = SubResource("Silhouette")
+
+[sub_resource type="CapsuleShape2D" id="BodyShape"]
+radius = 8.0
+height = 30.0
+
+[sub_resource type="CircleShape2D" id="Sight"]
+radius = 166.04819
+
+[sub_resource type="RectangleShape2D" id="StrikeShape"]
+size = Vector2(18, 16)
+
+[node name="Tobi" type="CharacterBody2D" groups=["bosses", "enemies"]]
+script = ExtResource("Tobi")
+health = 300
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+material = SubResource("TobiMaterial")
+position = Vector2(-1, -4)
+scale = Vector2(0.54334074, 0.54334074)
+sprite_frames = ExtResource("Frames")
+animation = &"Idle"
+autoplay = "Idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("BodyShape")
+
+[node name="Detector" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Detector"]
+shape = SubResource("Sight")
+
+[node name="AttackArea" type="Area2D" parent="."]
+position = Vector2(13, 0)
+collision_layer = 0
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea"]
+shape = SubResource("StrikeShape")
+
+[node name="JumpObstacleCheck" type="RayCast2D" parent="."]
+position = Vector2(0, 9)
+target_position = Vector2(28, 0)
+hit_from_inside = true
+
+[node name="JumpHeadCheck" type="RayCast2D" parent="."]
+position = Vector2(0, -14)
+target_position = Vector2(0, -20)
+hit_from_inside = true
+
+[node name="JumpFloorCheck" type="RayCast2D" parent="."]
+position = Vector2(18, 0)
+target_position = Vector2(0, 27)
+
+[node name="JumpLandingCheck" type="RayCast2D" parent="."]
+target_position = Vector2(0, 120)
+hit_from_inside = true
+
+[connection signal="body_entered" from="Detector" to="." method="_on_detector_body_entered"]
+[connection signal="body_exited" from="Detector" to="." method="_on_detector_body_exited"]

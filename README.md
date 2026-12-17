@@ -1,4 +1,26 @@
-# Ссылки на текстуры и ассеты
+# Shinobi
+
+Откройте `project.godot` в Godot 4.7. Нажмите **F5**, чтобы запустить игру с начала. Для быстрого запуска откройте нужную сцену и нажмите **F6**.
+
+| Что запустить | Сцена |
+| --- | --- |
+| Главное меню | [UI/menu.tscn](UI/menu.tscn) |
+| Первый уровень с комиксом | [Levels/Forest/level.tscn](Levels/Forest/level.tscn) |
+| Арена Тоби | [Levels/Arena/sakura_temple.tscn](Levels/Arena/sakura_temple.tscn) |
+
+## Где что лежит
+
+- **Levels** — лес, водопад, верхняя часть уровня, снег, ловушки и арена. Платформы водопада находятся в [cascade_pass.tscn](Levels/Forest/cascade_pass.tscn), верхний маршрут в [upper_path.tscn](Levels/Forest/upper_path.tscn).
+- **Characters** — герой, мобы и босс. В каждой из папок `Player`, `Mobs` и `Boss` есть свои сцены, скрипты и папка `Sprites`.
+- **Weapons** и **Effects** — снаряды, эффекты боя и лечения.
+- **Story** — вступительные слайды перед меню в `Cutscene` и [комикс первого уровня](Story/Prologue/prologue.tscn) с собственными звуками в `Prologue/Audio`.
+- **UI** — меню, настройки, пауза и фон меню.
+- **Audio** — музыка, игровые звуки и скрипты воспроизведения.
+- **Assets** — общие текстуры окружения, интерфейса и эффектов.
+- **Localization** — [тексты интерфейса](Localization/locale.csv) и загрузчик переводов. Для CSV используется режим импорта Keep. Игра читает этот файл напрямую.
+- **docs** — [сценарий](docs/scenario.md), документация команды и тесты.
+
+## Ссылки на текстуры и ассеты
 
 <https://itch.io/> - много текстур
 

@@ -1,0 +1,163 @@
+[gd_scene format=3 uid="uid://ca8pqhwlj125n"]
+
+[ext_resource type="PackedScene" uid="uid://b1nv8wuk5f3hx" path="res://Characters/Boss/tobi.tscn" id="9_6kbah"]
+[ext_resource type="AudioStream" uid="uid://2bscammt8w57" path="res://Audio/Music/DojoBattle.mp3" id="Battle"]
+[ext_resource type="Script" uid="uid://b6ygiblgypb3h" path="res://Levels/Arena/temple_court.gd" id="Court"]
+[ext_resource type="PackedScene" path="res://Characters/Player/health_bar.tscn" id="HealthBar"]
+[ext_resource type="Script" uid="uid://ctvggenxhg3f1" path="res://Characters/Boss/boss_health_bar.gd" id="BossHealth"]
+[ext_resource type="PackedScene" uid="uid://bqwm563oy1l78" path="res://Characters/Player/player.tscn" id="Hero"]
+[ext_resource type="Script" uid="uid://rvnrx77rfvfx" path="res://Audio/music.gd" id="Music"]
+[ext_resource type="Script" uid="uid://dnojm3s7vixec" path="res://Levels/Arena/sakura_sky.gd" id="Sky"]
+[ext_resource type="Script" uid="uid://bmvxuen2e23qf" path="res://Levels/Arena/sakura_temple.gd" id="Temple"]
+[ext_resource type="Script" uid="uid://dkjh5kea0wbvv" path="res://Levels/Arena/shrine_torii.gd" id="Torii"]
+[ext_resource type="PackedScene" path="res://Levels/Arena/speech_bubble.tscn" id="SpeechBubble"]
+
+[sub_resource type="SystemFont" id="BossTitle"]
+font_names = PackedStringArray("Georgia", "Cambria", "Liberation Serif", "DejaVu Serif")
+
+[sub_resource type="Gradient" id="HudFade"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(0.06, 0.025, 0.05, 0, 0.06, 0.025, 0.05, 0.5, 0.06, 0.025, 0.05, 0.74)
+
+[sub_resource type="GradientTexture2D" id="HudShade"]
+gradient = SubResource("HudFade")
+width = 1
+height = 108
+fill_to = Vector2(0, 1)
+
+[sub_resource type="Gradient" id="PetalFade"]
+offsets = PackedFloat32Array(0, 0.16, 0.88, 1)
+colors = PackedColorArray(1, 0.69, 0.77, 0, 1, 0.77, 0.78, 1, 1, 0.55, 0.72, 0.9, 1, 0.6, 0.72, 0)
+
+[sub_resource type="RectangleShape2D" id="Floor"]
+size = Vector2(960, 128)
+
+[sub_resource type="WorldBoundaryShape2D" id="West"]
+normal = Vector2(1, 0)
+
+[sub_resource type="WorldBoundaryShape2D" id="East"]
+normal = Vector2(-1, 0)
+
+[node name="SakuraTemple" type="Node2D" unique_id=703861169]
+texture_filter = 1
+script = ExtResource("Temple")
+
+[node name="Sunset" type="Node2D" parent="." unique_id=593669943]
+z_index = -10
+script = ExtResource("Sky")
+
+[node name="Torii" type="Node2D" parent="." unique_id=437989744]
+z_index = -4
+position = Vector2(480, 224)
+script = ExtResource("Torii")
+
+[node name="Courtyard" type="Node2D" parent="." unique_id=28765414]
+z_index = -3
+script = ExtResource("Court")
+
+[node name="Petals" type="CPUParticles2D" parent="." unique_id=21713569]
+z_index = -1
+position = Vector2(365, -24)
+amount = 128
+lifetime = 10.0
+preprocess = 10.0
+fixed_fps = 24
+emission_shape = 3
+emission_rect_extents = Vector2(600, 12)
+direction = Vector2(0.68, 1)
+spread = 19.0
+gravity = Vector2(0.5, 0.6)
+initial_velocity_min = 24.0
+initial_velocity_max = 30.0
+angular_velocity_min = -145.0
+angular_velocity_max = 145.0
+scale_amount_max = 3.0
+color_ramp = SubResource("PetalFade")
+
+[node name="Bounds" type="StaticBody2D" parent="." unique_id=234947460]
+
+[node name="Floor" type="CollisionShape2D" parent="Bounds" unique_id=1812327279]
+position = Vector2(480, 288)
+shape = SubResource("Floor")
+
+[node name="West" type="CollisionShape2D" parent="Bounds" unique_id=2118689803]
+position = Vector2(0, 224)
+shape = SubResource("West")
+
+[node name="East" type="CollisionShape2D" parent="Bounds" unique_id=1609091090]
+position = Vector2(960, 224)
+shape = SubResource("East")
+
+[node name="Player" type="Node2D" parent="." unique_id=247444668]
+
+[node name="Player" parent="Player" unique_id=1851080112 instance=ExtResource("Hero")]
+position = Vector2(160, 209)
+test_immortality = true
+
+[node name="Mobs" type="Node2D" parent="." unique_id=1297162491]
+
+[node name="BossSpawn" type="Marker2D" parent="." unique_id=1292282638]
+position = Vector2(716, 209)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=996305686]
+layer = 3
+
+[node name="HealthBar" parent="CanvasLayer" unique_id=601454690 node_paths=PackedStringArray("player") instance=ExtResource("HealthBar")]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 26.0
+offset_top = 19.0
+offset_right = 462.0
+offset_bottom = 57.0
+scale = Vector2(0.65, 0.65)
+player = NodePath("../../Player/Player")
+
+[node name="BossHealthBar" type="Control" parent="CanvasLayer" node_paths=PackedStringArray("boss")]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -108.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("BossHealth")
+boss = NodePath("../../Tobi")
+title_font = SubResource("BossTitle")
+shade = SubResource("HudShade")
+
+[node name="SpeechBubble" parent="CanvasLayer" instance=ExtResource("SpeechBubble")]
+
+[node name="Fade" type="ColorRect" parent="CanvasLayer" unique_id=1674621637]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.85, 0.71, 0.94)
+
+[node name="Ending" type="Label" parent="CanvasLayer/Fade"]
+visible = false
+texture_filter = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = SubResource("BossTitle")
+theme_override_font_sizes/font_size = 48
+text = "Продолжение следует..."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=138086210]
+stream = ExtResource("Battle")
+volume_db = -10.0
+script = ExtResource("Music")
+
+[node name="Tobi" parent="." unique_id=1241773006 node_paths=PackedStringArray("arena_target") instance=ExtResource("9_6kbah")]
+position = Vector2(759, 204)
+arena_target = NodePath("../Player/Player")

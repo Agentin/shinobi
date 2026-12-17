@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Levels/Forest/Hazards/cycling_trap.gd" id="1_cycle"]
+[ext_resource type="Texture2D" path="res://Assets/Sengoku/fx/jp_tatsumaki.png" id="2_wind"]
+
+[sub_resource type="RectangleShape2D" id="VentShape"]
+size = Vector2(32, 60)
+
+[node name="WindVent" type="Area2D"]
+z_index = 1
+collision_layer = 0
+monitorable = false
+script = ExtResource("1_cycle")
+damage = 14
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -30)
+shape = SubResource("VentShape")
+
+[node name="Effect" type="Sprite2D" parent="."]
+position = Vector2(0, -35)
+scale = Vector2(0.285, 0.26)
+self_modulate = Color(0.52, 1, 0.88, 0.94)
+texture = ExtResource("2_wind")
+region_enabled = true
+region_rect = Rect2(312, 2, 144, 250)
