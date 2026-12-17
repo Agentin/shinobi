@@ -128,8 +128,8 @@ func _show_credits() -> void:
 	credits.anchor_right = 0.5
 	credits.anchor_top = 0.5
 	credits.anchor_bottom = 0.5
-	credits.horizontal_alignment = Label.HORIZONTAL_ALIGNMENT_CENTER
-	credits.vertical_alignment = Label.VERTICAL_ALIGNMENT_CENTER
+	credits.horizontal_alignment = 1
+	credits.vertical_alignment = 1
 	credits.autowrap = true
 	credits.add_theme_color_override("font_color", Color(1, 1, 1, 1))
 	credits.add_theme_font_size_override("font_size", 34)
