@@ -666,10 +666,12 @@ func _hit_attack_target(body: Node2D, amount: int, direction_x: float = 0.0) -> 
 func _on_animation_finished() -> void:
 	if is_dead:
 		if anim.animation == "Death":
-			if is_instance_valid(checkpoint):
-				_respawn()
-			else:
-				get_tree().call_deferred("change_scene_to_file", "res://UI/menu.tscn")
+			# После смерти перезапускаем уровень с начала: герой возвращается в начало
+			# уровня (а не в меню), и катсцена пролога показывается при каждом старте заново.
+			var level_path: String = get_tree().current_scene.scene_file_path
+			if level_path.is_empty():
+				level_path = "res://UI/menu.tscn"
+			get_tree().call_deferred("change_scene_to_file", level_path)
 		return
 	if is_hurt:
 		if anim.animation == &"Damage" or anim.animation == DOWN_UP:

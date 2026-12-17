@@ -115,7 +115,33 @@ func _on_tobi_exiting() -> void:
 	ending.parallel().tween_property($Music, "volume_linear", 0.0, 0.8)
 	ending.tween_callback($Music.stop)
 	ending.tween_property(caption, "modulate:a", 1.0, 0.6)
-	ending.tween_callback(func(): process_mode = Node.PROCESS_MODE_DISABLED)
+	ending.tween_interval(1.2)
+	ending.tween_callback(_show_credits)
+
+# Титры после плашки «Продолжение следует…»; затем возвращаем в главное меню.
+func _show_credits() -> void:
+	var canvas := $CanvasLayer
+	var caption: Label = $CanvasLayer/Fade/Ending
+	var credits := Label.new()
+	credits.text = "Виктор - сценарий, разработка\nМихаил - тимлид, разработка\nАлександр - тестирование, разработка"
+	credits.anchor_left = 0.5
+	credits.anchor_right = 0.5
+	credits.anchor_top = 0.5
+	credits.anchor_bottom = 0.5
+	credits.horizontal_alignment = Label.HORIZONTAL_ALIGNMENT_CENTER
+	credits.vertical_alignment = Label.VERTICAL_ALIGNMENT_CENTER
+	credits.autowrap = true
+	credits.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+	credits.add_theme_font_size_override("font_size", 34)
+	credits.modulate = Color(1, 1, 1, 0)
+	canvas.add_child(credits)
+
+	var t := create_tween().set_trans(Tween.TRANS_SINE)
+	t.tween_property(caption, "modulate:a", 0.0, 0.6)
+	t.tween_property(credits, "modulate:a", 1.0, 0.8)
+	t.tween_interval(3.0)
+	t.tween_property(credits, "modulate:a", 0.0, 0.6)
+	t.tween_callback(func(): get_tree().call_deferred("change_scene_to_file", "res://UI/menu.tscn"))
 
 
 func _fit_camera() -> void:
